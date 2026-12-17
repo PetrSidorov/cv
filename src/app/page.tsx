@@ -40,8 +40,8 @@ const experience = [
       "Worked across client products, from conversion-focused interfaces to internal tools used across a large network of websites.",
     achievements: [
       "Improved conversion by 5% through adaptive interfaces, dynamic forms, and Core Web Vitals work.",
-      "Built a React contact management tool used across 100+ websites and helped migrate legacy code gradually.",
-      "Started working directly with clients after four months and mentored three developers through reviews and planning.",
+      "Built a React contact management tool used across 100+ websites and led a gradual legacy code migration.",
+      "Started working directly with clients after four months to clarify needs and prioritize features; mentored three developers through reviews and planning.",
     ],
     stack: ["React", "TypeScript", "Core Web Vitals", "Client collaboration"],
   },
@@ -49,7 +49,7 @@ const experience = [
     company: "Navsy GPS Navigation Systems",
     period: "JAN 2021 — JUL 2022",
     role: "Frontend Developer",
-    context: "GPS navigation platform · partners included Mercedes-Benz and BMW",
+    context: "50% market share in a 5M+ city · partners included Mercedes-Benz and BMW",
     intro:
       "Built operational interfaces for navigation and vehicle tracking, where clear information and reliable geospatial behavior mattered.",
     achievements: [
@@ -80,15 +80,19 @@ const expertise = [
   },
   {
     name: "Application systems",
-    items: ["Node.js", "NestJS", "tRPC", "REST APIs", "WebSockets", "SSR / SSG / ISR", "Auth flows", "Legacy migration"],
+    items: ["Node.js", "NestJS", "tRPC", "REST APIs", "WebSockets", "SSR / SSG / ISR", "Caching"],
   },
   {
     name: "Data & state",
-    items: ["PostgreSQL", "Drizzle ORM", "Redis", "TanStack Query", "React Query", "Redux", "Zod", "next-intl"],
+    items: ["PostgreSQL", "Drizzle ORM", "Redis", "TanStack Query", "Redux", "Zod", "next-intl"],
+  },
+  {
+    name: "Architecture & security",
+    items: ["Legacy migration", "Auth / refresh flows", "CORS", "CSP", "Client–server architecture"],
   },
   {
     name: "Quality & delivery",
-    items: ["Vitest", "React Testing Library", "Cypress", "Playwright", "Core Web Vitals", "Docker", "GitHub Actions", "Sentry", "AWS"],
+    items: ["Vitest", "React Testing Library", "Cypress", "Playwright", "Core Web Vitals", "Git", "GitHub Actions", "Docker", "Webpack", "Vite", "Babel", "AWS", "Sentry", "Husky"],
   },
 ];
 
@@ -304,7 +308,7 @@ export default function Home() {
 
         <div className="education-row">
           <div className="expertise-label">
-            <span className="eyebrow-index">05</span>
+            <span className="eyebrow-index">06</span>
             <h3>Education</h3>
           </div>
           <div className="education-detail">
@@ -314,7 +318,7 @@ export default function Home() {
         </div>
 
         <div className="language-row">
-          <span className="eyebrow-index">06 / LANGUAGES</span>
+          <span className="eyebrow-index">07 / LANGUAGES</span>
           <p>Russian <span>Native</span><i /> English <span>B2</span></p>
         </div>
       </section>
