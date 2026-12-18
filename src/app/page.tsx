@@ -202,7 +202,7 @@ export default function Home() {
     })
       .to(orb, { clipPath: nextClip, duration, ease: "power3.inOut" }, 0)
       .to(ripple, { attr: { r: nextRadius }, duration, ease: "power3.inOut" }, 0)
-      .call(swapChapter, [], duration * 0.48);
+      .call(swapChapter, [], duration * 0.3);
   };
 
   moveToChapterRef.current = moveToChapter;
