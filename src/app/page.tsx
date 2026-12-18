@@ -160,12 +160,12 @@ export default function Home() {
         aria-labelledby="hero-title"
       >
         <div className="hero-copy max-w-[760px]">
-          <p className="eyebrow mb-8 flex items-center gap-3">
-            <span className="eyebrow-index">01</span>
-            <span>Independent software engineer</span>
-          </p>
+          {/* <p className="eyebrow mb-8 flex items-center gap-3"> */}
+          {/*   <span className="eyebrow-index">01</span> */}
+          {/*   <span>Independent software engineer</span> */}
+          {/* </p> */}
           <h1 id="hero-title" className="hero-title">
-            Hello there<span className="hero-period">.</span>
+            Hi<span className="hero-period">!</span>
           </h1>
           <div className="hero-byline mt-9">
             <p className="hero-name">Peter Sidorov</p>
@@ -188,22 +188,22 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-meta relative z-10 mt-auto flex flex-wrap items-end justify-between gap-8 pt-16">
-          <div className="availability flex items-center gap-3">
-            <span className="availability-dot" />
-            <span>Available for opportunities</span>
-          </div>
-          <div className="hero-facts flex gap-10 sm:gap-14">
-            <div>
-              <span className="fact-value">06<span>+</span></span>
-              <span className="fact-label">Years in web development</span>
-            </div>
-            <div>
-              <span className="fact-value">100<span>+</span></span>
-              <span className="fact-label">Live websites improved</span>
-            </div>
-          </div>
-        </div>
+        {/* <div className="hero-meta relative z-10 mt-auto flex flex-wrap items-end justify-between gap-8 pt-16"> */}
+        {/*   <div className="availability flex items-center gap-3"> */}
+        {/*     <span className="availability-dot" /> */}
+        {/*     <span>Available for opportunities</span> */}
+        {/*   </div> */}
+        {/*   <div className="hero-facts flex gap-10 sm:gap-14"> */}
+        {/*     <div> */}
+        {/*       <span className="fact-value">06<span>+</span></span> */}
+        {/*       <span className="fact-label">Years in web development</span> */}
+        {/*     </div> */}
+        {/*     <div> */}
+        {/*       <span className="fact-value">100<span>+</span></span> */}
+        {/*       <span className="fact-label">Live websites improved</span> */}
+        {/*     </div> */}
+        {/*   </div> */}
+        {/* </div> */}
 
         <a className="scroll-cue" href="#experience" aria-label="Scroll to experience">
           <span className="scroll-cue-line" />
