@@ -323,7 +323,7 @@ export default function Home() {
 
       <section className="screen-layout" id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
-          <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p>
+          {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
           <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
             <span className="hero-mark">
               <button
