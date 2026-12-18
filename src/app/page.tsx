@@ -149,9 +149,7 @@ export default function Home() {
       const content = chapterContentRef.current;
       const update = () => {
         chapterIndexRef.current = targetIndex;
-        isInvertedRef.current = nextInverted;
         setChapterIndex(targetIndex);
-        setIsInverted(nextInverted);
       };
 
       if (!content || duration === 0) {
@@ -176,10 +174,10 @@ export default function Home() {
 
     gsap.timeline({
       onComplete: () => {
-        if (!expand) {
-          gsap.set(orb, { display: "none" });
-          gsap.set(rippleSvg, { visibility: "hidden" });
-        }
+        isInvertedRef.current = nextInverted;
+        setIsInverted(nextInverted);
+        gsap.set(orb, { display: "none" });
+        gsap.set(rippleSvg, { visibility: "hidden" });
         isAnimatingRef.current = false;
       },
     })
@@ -204,7 +202,7 @@ export default function Home() {
     : null;
 
   return (
-    <main className="cv-shell">
+    <main className={`cv-shell${isInverted ? " theme-light" : ""}`}>
       <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
       <svg className="inversion-ripple" aria-hidden="true" focusable="false">
         <circle ref={inversionRippleRef} cx="0" cy="0" r="0" />
@@ -214,7 +212,6 @@ export default function Home() {
         <a className="brand-mark" href="#top" aria-label="Peter Sidorov, start of CV">
           PS<span>.</span>
         </a>
-        <p className="header-note">INTERACTIVE CV · 2026</p>
         <a className="header-cv" href={CV_URL} target="_blank" rel="noreferrer">
           Download CV <span aria-hidden="true">↗</span>
         </a>
@@ -232,25 +229,17 @@ export default function Home() {
                 className="hero-dot-trigger"
                 type="button"
                 aria-label={chapterIndex === chapterNames.length - 1
-                  ? "Click the dot to restart from the introduction"
-                  : `Click the dot to continue to ${nextChapter}`}
-                aria-describedby="dot-instruction"
+                  ? "Restart from the introduction"
+                  : `Next: ${nextChapter}`}
                 onClick={goForward}
               />
             </span>
           </h1>
-          <div className="next-cue" id="dot-instruction">
-            <span className="next-cue-index">{String((chapterIndex + 1) % chapterNames.length + 1).padStart(2, "0")} / 07</span>
-            <span className="next-cue-copy">
-              <strong>{chapterIndex === chapterNames.length - 1 ? "START AGAIN" : `NEXT · ${nextChapter.toUpperCase()}`}</strong>
-              <span>Click the dot to continue</span>
-            </span>
-          </div>
         </div>
 
         <div ref={chapterContentRef} className="chapter-content" aria-live="polite" aria-atomic="true">
           <div className="chapter-meta">
-            <span>CHAPTER {String(chapterIndex + 1).padStart(2, "0")} / 07</span>
+            <span>{String(chapterIndex + 1).padStart(2, "0")} / 07</span>
             <span>{chapterNames[chapterIndex].toUpperCase()}</span>
           </div>
 
@@ -330,7 +319,7 @@ export default function Home() {
 
           {chapterIndex === 6 && (
             <article className="chapter-panel contact-panel">
-              <p className="eyebrow">A GOOD NEXT CHAPTER STARTS WITH A CONVERSATION</p>
+              <p className="eyebrow">A GOOD NEXT STEP STARTS WITH A CONVERSATION</p>
               <h2 className="chapter-title">Let&apos;s connect.</h2>
               <p className="chapter-lead">
                 Open to frontend and fullstack roles where I can help build useful products and the systems behind them.
@@ -350,15 +339,15 @@ export default function Home() {
         <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0}>
           <span aria-hidden="true">←</span> Back
         </button>
-        <div className="chapter-progress" aria-label={`Chapter ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
+        <div className="chapter-progress" aria-label={`Section ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
           <div className="progress-track" aria-hidden="true">
             {chapterNames.map((name, index) => (
               <span className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"} key={name} />
             ))}
           </div>
-          <span className="progress-label">{chapterNames[chapterIndex]} <b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
+          <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
         </div>
-        <p className="footer-note">PETER SIDOROV <span>·</span> INTERACTIVE CV</p>
+        <p className="footer-note">PETER SIDOROV</p>
       </footer>
     </main>
   );
