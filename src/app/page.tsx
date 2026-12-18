@@ -99,92 +99,33 @@ const chapterNames = [
   "Contact",
 ];
 
-const chapterEmblems = ["tower", "aphex", "vinyl", "burial", "umbrella", "star", "smile"] as const;
+const bulbPrompts = [
+  "press me",
+  "one more time",
+  "press again",
+  "keep going",
+  "one more time",
+  "press again",
+  "start again",
+] as const;
 
-type ChapterEmblem = (typeof chapterEmblems)[number];
-
-const emblemLabels: Record<ChapterEmblem, string> = {
-  tower: "radio tower",
-  aphex: "Aphex Twin inspired face",
-  vinyl: "vinyl record",
-  burial: "Burial inspired cross",
-  umbrella: "umbrella",
-  star: "geometric star",
-  smile: "closed-eye smile",
-};
-
-function HeroEmblem({ kind }: { kind: ChapterEmblem }) {
-  const shared = {
-    className: "hero-emblem",
-    viewBox: "0 0 64 64",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.65,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    focusable: false,
-    "aria-hidden": true as const,
-  };
-
-  switch (kind) {
-    case "tower":
-      return (
-        <svg {...shared}>
-          <circle cx="32" cy="7" r="2" fill="currentColor" stroke="none" />
-          <path d="M32 11v44M27 17l-7 38M37 17l7 38M24 28h16M22 40h20M20 52h24" />
-          <path d="M26 16c-4-3-6-7-6-12M38 16c4-3 6-7 6-12M20 21c-7-5-10-11-10-18M44 21c7-5 10-11 10-18" />
-        </svg>
-      );
-    case "aphex":
-      return (
-        <svg {...shared}>
-          <path d="M32 9c13 0 22 10 22 23S45 55 32 55 10 45 10 32 19 9 32 9Z" />
-          <path d="M19 25c2-4 7-5 10-1M35 24c3-4 8-3 10 1M19 36c5 0 8 8 13 8s8-8 13-8" />
-          <circle cx="24" cy="28" r="1.4" fill="currentColor" stroke="none" />
-          <circle cx="40" cy="28" r="1.4" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    case "vinyl":
-      return (
-        <svg {...shared}>
-          <circle cx="32" cy="32" r="25" />
-          <circle cx="32" cy="32" r="20" />
-          <circle cx="32" cy="32" r="14" />
-          <circle cx="32" cy="32" r="7.5" />
-          <circle cx="32" cy="32" r="1.5" fill="currentColor" stroke="none" />
-          <path d="M32 24.5v-4M37.5 32h4" />
-        </svg>
-      );
-    case "burial":
-      return (
-        <svg {...shared}>
-          <path d="M28 7h8l4 17 17 4v8l-17 4-4 17h-8l-4-17-17-4v-8l17-4Z" />
-          <path d="m20 19 10 10m14-10L34 29M20 45l10-10m14 10L34 35" />
-        </svg>
-      );
-    case "umbrella":
-      return (
-        <svg {...shared}>
-          <path d="M8 31a24 24 0 0 1 48 0H8Z" />
-          <path d="M16 31c0 5 7 5 8 0 1 5 8 5 8 0 0 5 7 5 8 0 1 5 8 5 8 0M32 8v41c0 7-10 7-10 1" />
-          <path d="M28 8c-5 2-9 7-10 13M36 8c5 2 9 7 10 13" />
-        </svg>
-      );
-    case "star":
-      return (
-        <svg {...shared}>
-          <path d="m32 6 7.6 17.1L58 25l-14 12.6L48 56 32 46l-16 10 4-18.4L6 25l18.4-1.9L32 6Z" />
-          <path d="m14 16 36 32M50 16 14 48M8 32h48M32 7v50" />
-        </svg>
-      );
-    case "smile":
-      return (
-        <svg {...shared}>
-          <path d="M13 25c1 6 9 6 10 0M41 25c1 6 9 6 10 0M12 39c6 9 14 13 20 13s14-4 20-13" />
-          <path d="M16 17c4-4 8-5 13-4M35 13c5-1 9 0 13 4" />
-        </svg>
-      );
-  }
+function HeroBulb() {
+  return (
+    <svg
+      className="hero-bulb"
+      viewBox="0 0 96 112"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable={false}
+      aria-hidden="true"
+    >
+      <path d="M48 6c-19 0-34 15-34 34 0 13 6 21 14 30 5 6 7 11 7 18h26c0-7 2-12 7-18 8-9 14-17 14-30C82 21 67 6 48 6Z" />
+      <path d="M36 88h24M38 95h20M41 102h14M44 108h8" />
+    </svg>
+  );
 }
 
 export default function Home() {
@@ -359,7 +300,7 @@ export default function Home() {
   }, [chapterIndex]);
 
   const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
-  const currentEmblem = chapterEmblems[chapterIndex];
+  const currentBulbPrompt = bulbPrompts[chapterIndex];
   const currentRole = chapterIndex > 0 && chapterIndex < 5
     ? experience[chapterIndex - 1]
     : null;
@@ -383,8 +324,7 @@ export default function Home() {
       <section className="screen-layout" id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
           <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p>
-          <h1 id="hero-title" className="hero-title" aria-label="Hi">
-            Hi
+          <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
             <span className="hero-mark">
               <button
                 ref={inversionTriggerRef}
@@ -394,11 +334,12 @@ export default function Home() {
                 aria-label={chapterIndex === chapterNames.length - 1
                   ? "Restart from the introduction"
                   : `Next: ${nextChapter}`}
-                aria-description={`Current symbol: ${emblemLabels[currentEmblem]}`}
+                aria-description={`Light bulb prompt: ${currentBulbPrompt}`}
                 onClick={goForward}
               >
-                <span key={currentEmblem} className={`emblem-stage emblem-stage-${currentEmblem}`}>
-                  <HeroEmblem kind={currentEmblem} />
+                <span key={currentBulbPrompt} className="bulb-stage">
+                  <HeroBulb />
+                  <span className="bulb-prompt" aria-hidden="true">{currentBulbPrompt}</span>
                 </span>
               </button>
             </span>
