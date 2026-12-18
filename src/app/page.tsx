@@ -99,6 +99,94 @@ const chapterNames = [
   "Contact",
 ];
 
+const chapterEmblems = ["tower", "aphex", "vinyl", "burial", "umbrella", "star", "smile"] as const;
+
+type ChapterEmblem = (typeof chapterEmblems)[number];
+
+const emblemLabels: Record<ChapterEmblem, string> = {
+  tower: "radio tower",
+  aphex: "Aphex Twin inspired face",
+  vinyl: "vinyl record",
+  burial: "Burial inspired cross",
+  umbrella: "umbrella",
+  star: "geometric star",
+  smile: "closed-eye smile",
+};
+
+function HeroEmblem({ kind }: { kind: ChapterEmblem }) {
+  const shared = {
+    className: "hero-emblem",
+    viewBox: "0 0 64 64",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.65,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    focusable: false,
+    "aria-hidden": true as const,
+  };
+
+  switch (kind) {
+    case "tower":
+      return (
+        <svg {...shared}>
+          <circle cx="32" cy="7" r="2" fill="currentColor" stroke="none" />
+          <path d="M32 11v44M27 17l-7 38M37 17l7 38M24 28h16M22 40h20M20 52h24" />
+          <path d="M26 16c-4-3-6-7-6-12M38 16c4-3 6-7 6-12M20 21c-7-5-10-11-10-18M44 21c7-5 10-11 10-18" />
+        </svg>
+      );
+    case "aphex":
+      return (
+        <svg {...shared}>
+          <path d="M32 9c13 0 22 10 22 23S45 55 32 55 10 45 10 32 19 9 32 9Z" />
+          <path d="M19 25c2-4 7-5 10-1M35 24c3-4 8-3 10 1M19 36c5 0 8 8 13 8s8-8 13-8" />
+          <circle cx="24" cy="28" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="40" cy="28" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "vinyl":
+      return (
+        <svg {...shared}>
+          <circle cx="32" cy="32" r="25" />
+          <circle cx="32" cy="32" r="20" />
+          <circle cx="32" cy="32" r="14" />
+          <circle cx="32" cy="32" r="7.5" />
+          <circle cx="32" cy="32" r="1.5" fill="currentColor" stroke="none" />
+          <path d="M32 24.5v-4M37.5 32h4" />
+        </svg>
+      );
+    case "burial":
+      return (
+        <svg {...shared}>
+          <path d="M29 7 35 25 53 12 40 29 58 32 40 36 52 53 35 40 32 58 28 40 11 52 24 35 6 32 24 28 12 11 29 24Z" />
+          <path d="M31 17 33 27 45 18 37 30 48 32 37 34 45 45 34 37 32 48 30 37 19 45 27 34 16 32 27 30 19 19 30 27Z" />
+        </svg>
+      );
+    case "umbrella":
+      return (
+        <svg {...shared}>
+          <path d="M8 31a24 24 0 0 1 48 0H8Z" />
+          <path d="M16 31c0 5 7 5 8 0 1 5 8 5 8 0 0 5 7 5 8 0 1 5 8 5 8 0M32 8v41c0 7-10 7-10 1" />
+          <path d="M28 8c-5 2-9 7-10 13M36 8c5 2 9 7 10 13" />
+        </svg>
+      );
+    case "star":
+      return (
+        <svg {...shared}>
+          <path d="m32 6 7.6 17.1L58 25l-14 12.6L48 56 32 46l-16 10 4-18.4L6 25l18.4-1.9L32 6Z" />
+          <path d="m14 16 36 32M50 16 14 48M8 32h48M32 7v50" />
+        </svg>
+      );
+    case "smile":
+      return (
+        <svg {...shared}>
+          <path d="M13 25c1 6 9 6 10 0M41 25c1 6 9 6 10 0M12 39c6 9 14 13 20 13s14-4 20-13" />
+          <path d="M16 17c4-4 8-5 13-4M35 13c5-1 9 0 13 4" />
+        </svg>
+      );
+  }
+}
+
 export default function Home() {
   const shellRef = useRef<HTMLElement>(null);
   const inversionTriggerRef = useRef<HTMLButtonElement>(null);
@@ -271,6 +359,7 @@ export default function Home() {
   }, [chapterIndex]);
 
   const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
+  const currentEmblem = chapterEmblems[chapterIndex];
   const currentRole = chapterIndex > 0 && chapterIndex < 5
     ? experience[chapterIndex - 1]
     : null;
@@ -294,10 +383,9 @@ export default function Home() {
       <section className="screen-layout" id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
           <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p>
-          <h1 id="hero-title" className="hero-title" aria-label="Hi!">
+          <h1 id="hero-title" className="hero-title" aria-label="Hi">
             Hi
             <span className="hero-mark">
-              <span className="hero-period" aria-hidden="true">!</span>
               <button
                 ref={inversionTriggerRef}
                 className="hero-dot-trigger"
@@ -306,8 +394,13 @@ export default function Home() {
                 aria-label={chapterIndex === chapterNames.length - 1
                   ? "Restart from the introduction"
                   : `Next: ${nextChapter}`}
+                aria-description={`Current symbol: ${emblemLabels[currentEmblem]}`}
                 onClick={goForward}
-              />
+              >
+                <span key={currentEmblem} className={`emblem-stage emblem-stage-${currentEmblem}`}>
+                  <HeroEmblem kind={currentEmblem} />
+                </span>
+              </button>
             </span>
           </h1>
         </div>
