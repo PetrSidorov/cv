@@ -80,14 +80,12 @@ a { color: inherit; text-decoration: none; }
 }
 .hero-anchor { align-self: center; min-width: 0; }
 .hero-overline { margin: 0 0 30px; color: var(--faint); font-size: 10px; letter-spacing: .11em; line-height: 1.7; }
-.hero-title { margin: 0; max-width: 10ch; font-family: var(--font-display); font-size: clamp(6rem, 12vw, 10.5rem); font-weight: 400; letter-spacing: -.078em; line-height: .87; }
+.hero-title { display: flex; align-items: center; width: fit-content; margin: 0; font-family: var(--font-display); font-size: clamp(6rem, 12vw, 10.5rem); font-weight: 400; letter-spacing: -.078em; line-height: .87; }
 .hero-mark {
   position: relative;
   display: inline-flex;
-  width: .48em;
-  height: .58em;
-  margin-left: .055em;
-  vertical-align: -.13em;
+  width: .75em;
+  height: .82em;
 }
 .hero-dot-trigger {
   position: relative;
@@ -100,6 +98,8 @@ a { color: inherit; text-decoration: none; }
   border: 0;
   border-radius: 50%;
   background: transparent;
+  color: var(--ink);
+  font: inherit;
   cursor: pointer;
 }
 .hero-dot-trigger::after {
@@ -116,20 +116,13 @@ a { color: inherit; text-decoration: none; }
   animation: dot-pulse 2.4s ease-out infinite;
   pointer-events: none;
 }
-.hero-dot-trigger:hover .hero-emblem { transform: scale(1.09); }
+.hero-dot-trigger:hover .bulb-stage { transform: scale(1.04); }
 .hero-dot-trigger:hover::after, .hero-dot-trigger:focus-visible::after { animation: none; opacity: .8; }
 .hero-dot-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
-.emblem-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; animation: emblem-appear .38s cubic-bezier(.2,.8,.2,1) both; }
-.hero-emblem { display: block; width: 100%; height: 100%; overflow: visible; color: var(--ink); transition: transform .24s ease; }
-.emblem-stage-tower { transform: scale(.92); }
-.emblem-stage-aphex { transform: scale(1.3); }
-.emblem-stage-vinyl { transform: scale(.96); }
-.emblem-stage-burial { transform: scale(.94); }
-.emblem-stage-umbrella, .emblem-stage-star, .emblem-stage-smile { transform: scale(.9); }
-@keyframes emblem-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+.bulb-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform: scale(1); transition: transform .24s ease; }
+.hero-bulb { display: block; width: 100%; height: 100%; overflow: visible; color: var(--ink); }
+.bulb-prompt { position: absolute; top: 45%; left: 50%; width: 68%; transform: translate(-50%, -50%); color: var(--ink); font-family: var(--font-mono); font-size: clamp(5px, .052em, 8px); letter-spacing: -.055em; line-height: 1; text-align: center; white-space: nowrap; animation: prompt-appear .3s ease both; }
+@keyframes prompt-appear { from { opacity: 0; transform: translate(-50%, -43%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @keyframes dot-pulse {
   0% { opacity: .45; transform: translate(-50%, -50%) scale(.7); }
   80%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
@@ -240,7 +233,7 @@ a { color: inherit; text-decoration: none; }
   .hero-anchor { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; column-gap: 22px; }
   .hero-overline { display: none; }
   .hero-title { font-size: clamp(4.4rem, 17vw, 6.4rem); line-height: .88; }
-  .hero-mark { width: .46em; height: .58em; }
+  .hero-mark { width: .9em; height: .94em; }
   .next-cue { margin-top: 0; gap: 10px; font-size: 9px; }
   .next-cue-copy strong, .next-cue-copy > span { font-size: 9px; }
   .chapter-content { justify-content: flex-start; }
@@ -316,5 +309,5 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .hero-dot-trigger::after { animation: none; }
-  .hero-emblem { transition: none; }
+  .bulb-stage, .bulb-prompt { animation-duration: .01ms !important; transition: none; }
 }
