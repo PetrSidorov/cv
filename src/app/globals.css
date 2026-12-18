@@ -127,7 +127,7 @@ a { color: inherit; text-decoration: none; }
 .emblem-stage-burial { transform: scale(.94); }
 .emblem-stage-umbrella, .emblem-stage-star, .emblem-stage-smile { transform: scale(.9); }
 @keyframes emblem-appear {
-  from { opacity: 0; transform: scale(.7); }
+  from { opacity: 0; }
   to { opacity: 1; }
 }
 @keyframes dot-pulse {
