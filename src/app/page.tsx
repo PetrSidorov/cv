@@ -109,44 +109,6 @@ const bulbPrompts = [
   "start again",
 ] as const;
 
-const filamentGlyphs: Record<string, string> = {
-  a: "M6 8V4a3 3 0 1 0-6 0v2a3 3 0 0 0 6 0",
-  e: "M0 5h6V4a3 3 0 1 0-3 3",
-  g: "M6 8V2a3 3 0 1 0-6 2v1a3 3 0 0 0 6 0m0 2c0 3-3 4-5 2",
-  i: "M1 2v6M1 .3v.1",
-  k: "M1 0v8M6 2 1 5m2-1 3 4",
-  m: "M0 8V2h1v1a2.5 2.5 0 0 1 5 0v5m0-5a2.5 2.5 0 0 1 5 0v5",
-  n: "M0 8V2h1v1a2.5 2.5 0 0 1 5 0v5",
-  o: "M3 1a3 3 0 0 1 3 3v1a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3Z",
-  p: "M0 10V2h1v1a3 3 0 1 1 0 3",
-  r: "M0 8V2h1v2c.5-2 2-3 4-2",
-  s: "M6 2H2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H0",
-  t: "M2 0v6a2 2 0 0 0 3 2M0 2h5",
-};
-
-function FilamentText({ text }: { text: string }) {
-  const advance = 8;
-  const width = text.length * advance - 2;
-
-  return (
-    <svg className="bulb-prompt" viewBox={`0 0 ${width} 12`} aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
-        {Array.from(text).map((character, index) => {
-          const path = filamentGlyphs[character];
-          if (!path) return null;
-
-          return (
-            <g key={`${character}-${index}`} transform={`translate(${index * advance} 1)`}>
-              <path d={path} />
-              <path d={path} transform="translate(.28 .28)" strokeWidth=".55" opacity=".7" />
-            </g>
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
-
 function HeroBulb() {
   return (
     <svg
@@ -154,7 +116,7 @@ function HeroBulb() {
       viewBox="0 0 96 112"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.15"
       strokeLinecap="round"
       strokeLinejoin="round"
       focusable={false}
@@ -377,7 +339,7 @@ export default function Home() {
               >
                 <span key={currentBulbPrompt} className="bulb-stage">
                   <HeroBulb />
-                  <FilamentText text={currentBulbPrompt} />
+                  <span className="bulb-prompt" aria-hidden="true">{currentBulbPrompt}</span>
                 </span>
               </button>
             </span>
