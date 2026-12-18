@@ -453,9 +453,9 @@ export default function Home() {
             ))}
             <span className="progress-marker" style={{ left: `${((chapterIndex + 0.5) / chapterNames.length) * 100}%` }} />
           </div>
-          <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
+          {/* <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span> */}
         </div>
-        <p className="footer-note">PETER SIDOROV</p>
+        {/* <p className="footer-note">PETER SIDOROV</p> */}
       </footer>
     </main>
   );
