@@ -118,23 +118,19 @@ export default function Home() {
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
       : 1.25;
+    const bounds = trigger.getBoundingClientRect();
+    const originX = bounds.left + bounds.width / 2;
+    const originY = bounds.top + bounds.height / 2;
+    const initialClip = `circle(8px at ${originX}px ${originY}px)`;
+    const expandedClip = `circle(${Math.hypot(window.innerWidth, window.innerHeight) + 2}px at ${originX}px ${originY}px)`;
 
     if (expand) {
-      const bounds = trigger.getBoundingClientRect();
-      const size = 16;
-      const scale = (Math.hypot(window.innerWidth, window.innerHeight) * 2) / size;
-
       gsap.set(orb, {
         display: "block",
-        left: bounds.left + bounds.width / 2,
-        top: bounds.top + bounds.height / 2,
-        width: size,
-        height: size,
-        scale: 1,
-        transformOrigin: "50% 50%",
+        clipPath: initialClip,
       });
       gsap.to(orb, {
-        scale,
+        clipPath: expandedClip,
         duration,
         ease: "power3.inOut",
         onComplete: () => {
@@ -147,7 +143,7 @@ export default function Home() {
     }
 
     gsap.to(orb, {
-      scale: 1,
+      clipPath: initialClip,
       duration,
       ease: "power3.inOut",
       onComplete: () => {
