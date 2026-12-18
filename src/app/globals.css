@@ -87,6 +87,7 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
   pointer-events: none;
   mix-blend-mode: difference;
+  visibility: hidden;
 }
 .inversion-ripple circle {
   fill: none;
