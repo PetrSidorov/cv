@@ -109,6 +109,44 @@ const bulbPrompts = [
   "start again",
 ] as const;
 
+const filamentGlyphs: Record<string, string> = {
+  a: "M6 8V4a3 3 0 1 0-6 0v2a3 3 0 0 0 6 0",
+  e: "M0 5h6V4a3 3 0 1 0-3 3",
+  g: "M6 8V2a3 3 0 1 0-6 2v1a3 3 0 0 0 6 0m0 2c0 3-3 4-5 2",
+  i: "M1 2v6M1 .3v.1",
+  k: "M1 0v8M6 2 1 5m2-1 3 4",
+  m: "M0 8V2h1v1a2.5 2.5 0 0 1 5 0v5m0-5a2.5 2.5 0 0 1 5 0v5",
+  n: "M0 8V2h1v1a2.5 2.5 0 0 1 5 0v5",
+  o: "M3 1a3 3 0 0 1 3 3v1a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3Z",
+  p: "M0 10V2h1v1a3 3 0 1 1 0 3",
+  r: "M0 8V2h1v2c.5-2 2-3 4-2",
+  s: "M6 2H2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H0",
+  t: "M2 0v6a2 2 0 0 0 3 2M0 2h5",
+};
+
+function FilamentText({ text }: { text: string }) {
+  const advance = 8;
+  const width = text.length * advance - 2;
+
+  return (
+    <svg className="bulb-prompt" viewBox={`0 0 ${width} 12`} aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+        {Array.from(text).map((character, index) => {
+          const path = filamentGlyphs[character];
+          if (!path) return null;
+
+          return (
+            <g key={`${character}-${index}`} transform={`translate(${index * advance} 1)`}>
+              <path d={path} />
+              <path d={path} transform="translate(.28 .28)" strokeWidth=".55" opacity=".7" />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
 function HeroBulb() {
   return (
     <svg
@@ -122,7 +160,7 @@ function HeroBulb() {
       focusable={false}
       aria-hidden="true"
     >
-      <path d="M48 6c-19 0-34 15-34 34 0 13 6 21 14 30 5 6 7 11 7 18h26c0-7 2-12 7-18 8-9 14-17 14-30C82 21 67 6 48 6Z" />
+      <path d="M48 5C26 5 9 22 9 43c0 14 8 24 16 33 5 5 7 10 7 17h32c0-7 2-12 7-17 8-9 16-19 16-33C87 22 70 5 48 5Z" />
       <path d="M36 88h24M38 95h20M41 102h14M44 108h8" />
     </svg>
   );
@@ -339,7 +377,7 @@ export default function Home() {
               >
                 <span key={currentBulbPrompt} className="bulb-stage">
                   <HeroBulb />
-                  <span className="bulb-prompt" aria-hidden="true">{currentBulbPrompt}</span>
+                  <FilamentText text={currentBulbPrompt} />
                 </span>
               </button>
             </span>
