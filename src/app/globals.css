@@ -51,8 +51,8 @@ a { color: inherit; text-decoration: none; }
 .hero-dot-trigger {
   position: absolute;
   z-index: 2;
-  top: 72%;
-  left: 50%;
+  top: 80%;
+  left: 66%;
   width: 44px;
   height: 44px;
   padding: 0;
