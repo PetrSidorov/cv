@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -101,6 +101,63 @@ export default function Home() {
   const expertiseRef = useRef<HTMLElement>(null);
   const contactRef = useRef<HTMLElement>(null);
   const morph = useRef({ value: 0 });
+  const inversionTriggerRef = useRef<HTMLButtonElement>(null);
+  const inversionOrbRef = useRef<HTMLDivElement>(null);
+  const isInvertedRef = useRef(false);
+  const isAnimatingRef = useRef(false);
+  const [isInverted, setIsInverted] = useState(false);
+
+  const toggleInversion = () => {
+    const trigger = inversionTriggerRef.current;
+    const orb = inversionOrbRef.current;
+
+    if (!trigger || !orb || isAnimatingRef.current) return;
+
+    isAnimatingRef.current = true;
+    const expand = !isInvertedRef.current;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1.25;
+
+    if (expand) {
+      const bounds = trigger.getBoundingClientRect();
+      const size = 16;
+      const scale = (Math.hypot(window.innerWidth, window.innerHeight) * 2) / size;
+
+      gsap.set(orb, {
+        display: "block",
+        left: bounds.left + bounds.width / 2,
+        top: bounds.top + bounds.height / 2,
+        width: size,
+        height: size,
+        scale: 1,
+        transformOrigin: "50% 50%",
+      });
+      gsap.to(orb, {
+        scale,
+        duration,
+        ease: "power3.inOut",
+        onComplete: () => {
+          isInvertedRef.current = true;
+          setIsInverted(true);
+          isAnimatingRef.current = false;
+        },
+      });
+      return;
+    }
+
+    gsap.to(orb, {
+      scale: 1,
+      duration,
+      ease: "power3.inOut",
+      onComplete: () => {
+        gsap.set(orb, { display: "none" });
+        isInvertedRef.current = false;
+        setIsInverted(false);
+        isAnimatingRef.current = false;
+      },
+    });
+  };
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -139,6 +196,7 @@ export default function Home() {
         <FormationCanvas morph={morph} />
         <div className="formation-grain" />
       </div>
+      <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
 
       <header className="site-header relative z-10 mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 py-6 md:px-12 lg:px-[7.2vw]">
         <a className="brand-mark" href="#top" aria-label="Peter Sidorov, home">
@@ -164,8 +222,19 @@ export default function Home() {
           {/*   <span className="eyebrow-index">01</span> */}
           {/*   <span>Independent software engineer</span> */}
           {/* </p> */}
-          <h1 id="hero-title" className="hero-title">
-            Hi<span className="hero-period">!</span>
+          <h1 id="hero-title" className="hero-title" aria-label="Hi!">
+            Hi
+            <span className="hero-mark">
+              <span className="hero-period" aria-hidden="true">!</span>
+              <button
+                ref={inversionTriggerRef}
+                className="hero-dot-trigger"
+                type="button"
+                aria-label={isInverted ? "Restore the dark color scheme" : "Expand color inversion"}
+                aria-pressed={isInverted}
+                onClick={toggleInversion}
+              />
+            </span>
           </h1>
           <div className="hero-byline mt-9">
             <p className="hero-name">Peter Sidorov</p>
