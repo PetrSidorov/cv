@@ -1,14 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const FormationCanvas = dynamic(
-  () => import("@/components/formation-canvas"),
-  { ssr: false },
-);
 
 const CV_URL =
   "https://docs.google.com/document/d/17WJqDpGHLVUhniuVABfYv54Kn4zcs9_hIxtMfcJ4e0g/export?format=pdf";
@@ -97,12 +90,10 @@ const expertise = [
 ];
 
 export default function Home() {
-  const experienceRef = useRef<HTMLElement>(null);
-  const expertiseRef = useRef<HTMLElement>(null);
-  const contactRef = useRef<HTMLElement>(null);
-  const morph = useRef({ value: 0 });
   const inversionTriggerRef = useRef<HTMLButtonElement>(null);
   const inversionOrbRef = useRef<HTMLDivElement>(null);
+  const inversionRippleRef = useRef<SVGCircleElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
   const isInvertedRef = useRef(false);
   const isAnimatingRef = useRef(false);
   const [isInverted, setIsInverted] = useState(false);
@@ -110,89 +101,69 @@ export default function Home() {
   const toggleInversion = () => {
     const trigger = inversionTriggerRef.current;
     const orb = inversionOrbRef.current;
+    const ripple = inversionRippleRef.current;
 
-    if (!trigger || !orb || isAnimatingRef.current) return;
+    if (!trigger || !orb || !ripple || isAnimatingRef.current) return;
 
     isAnimatingRef.current = true;
     const expand = !isInvertedRef.current;
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : 1.25;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
     const bounds = trigger.getBoundingClientRect();
     const originX = bounds.left + bounds.width / 2;
     const originY = bounds.top + bounds.height / 2;
     const initialClip = `circle(8px at ${originX}px ${originY}px)`;
-    const expandedClip = `circle(${Math.hypot(window.innerWidth, window.innerHeight) + 2}px at ${originX}px ${originY}px)`;
+    const expandedRadius = Math.hypot(window.innerWidth, window.innerHeight) + 2;
+    const nextClip = expand
+      ? `circle(${expandedRadius}px at ${originX}px ${originY}px)`
+      : initialClip;
+    const nextRadius = expand ? expandedRadius : 8;
 
     if (expand) {
-      gsap.set(orb, {
-        display: "block",
-        clipPath: initialClip,
-      });
-      gsap.to(orb, {
-        clipPath: expandedClip,
-        duration,
-        ease: "power3.inOut",
-        onComplete: () => {
-          isInvertedRef.current = true;
-          setIsInverted(true);
-          isAnimatingRef.current = false;
-        },
-      });
-      return;
+      gsap.set(orb, { display: "block", clipPath: initialClip });
+      gsap.set(ripple, { attr: { cx: originX, cy: originY, r: 8 } });
     }
 
-    gsap.to(orb, {
-      clipPath: initialClip,
-      duration,
-      ease: "power3.inOut",
+    const updateCopy = () => {
+      const content = heroContentRef.current;
+      if (!content || duration === 0) {
+        isInvertedRef.current = expand;
+        setIsInverted(expand);
+        return;
+      }
+
+      gsap.to(content, {
+        autoAlpha: 0,
+        y: 7,
+        duration: 0.16,
+        onComplete: () => {
+          isInvertedRef.current = expand;
+          setIsInverted(expand);
+          gsap.fromTo(
+            content,
+            { autoAlpha: 0, y: -7 },
+            { autoAlpha: 1, y: 0, duration: 0.28, ease: "power2.out" },
+          );
+        },
+      });
+    };
+
+    gsap.timeline({
       onComplete: () => {
-        gsap.set(orb, { display: "none" });
-        isInvertedRef.current = false;
-        setIsInverted(false);
+        if (!expand) gsap.set(orb, { display: "none" });
         isAnimatingRef.current = false;
       },
-    });
+    })
+      .to(orb, { clipPath: nextClip, duration, ease: "power3.inOut" }, 0)
+      .to(ripple, { attr: { r: nextRadius }, duration, ease: "power3.inOut" }, 0)
+      .call(updateCopy, [], duration * 0.48);
   };
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const sections = [
-        { element: experienceRef.current, state: 1 },
-        { element: expertiseRef.current, state: 2 },
-        { element: contactRef.current, state: 3 },
-      ];
-
-      sections.forEach(({ element, state }) => {
-        if (!element) return;
-        gsap.to(morph.current, {
-          value: state,
-          ease: "none",
-          scrollTrigger: {
-            trigger: element,
-            start: "top bottom",
-            end: "top top",
-            scrub: 1.15,
-          },
-        });
-      });
-    });
-
-    return () => {
-      media.revert();
-    };
-  }, []);
 
   return (
     <main className="relative min-h-screen overflow-clip bg-[#0a0a0a] text-[#f4f4f4]">
-      <div className="formation-shell" aria-hidden="true">
-        <FormationCanvas morph={morph} />
-        <div className="formation-grain" />
-      </div>
       <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
+      <svg className="inversion-ripple" aria-hidden="true" focusable="false">
+        <circle ref={inversionRippleRef} cx="0" cy="0" r="0" />
+      </svg>
 
       <header className="site-header relative z-10 mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 py-6 md:px-12 lg:px-[7.2vw]">
         <a className="brand-mark" href="#top" aria-label="Peter Sidorov, home">
@@ -232,24 +203,47 @@ export default function Home() {
               />
             </span>
           </h1>
-          <div className="hero-byline mt-9">
-            <p className="hero-name">Peter Sidorov</p>
-            <p className="hero-role">Frontend / Fullstack Developer</p>
-          </div>
-          <p className="hero-summary mt-8 max-w-[520px]">
-            Six years building thoughtful interfaces and the systems behind them.
-            From GPS products to an AI-powered support platform built from the ground up.
-          </p>
-          <div className="hero-actions mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a className="text-link" href={CV_URL} target="_blank" rel="noreferrer">
-              <span>Download CV</span><span aria-hidden="true">↗</span>
-            </a>
-            <a className="text-link text-link-muted" href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">
-              <span>GitHub</span><span aria-hidden="true">↗</span>
-            </a>
-            <a className="text-link text-link-muted" href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer">
-              <span>LinkedIn</span><span aria-hidden="true">↗</span>
-            </a>
+          <div ref={heroContentRef} className="hero-state-content" aria-live="polite">
+            <div className="hero-byline mt-9">
+              <p className="hero-name">
+                {isInverted ? "Products, end to end" : "Peter Sidorov"}
+              </p>
+              <p className="hero-role">
+                {isInverted ? "Interfaces, APIs & data" : "Frontend / Fullstack Developer"}
+              </p>
+            </div>
+            <p className="hero-summary mt-8 max-w-[520px]">
+              {isInverted
+                ? "I connect the details that make a product feel complete — from the first interaction to the systems working quietly behind it."
+                : "Six years building thoughtful interfaces and the systems behind them. From GPS products to an AI-powered support platform built from the ground up."}
+            </p>
+            <div className="hero-actions mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              {isInverted ? (
+                <>
+                  <a className="text-link" href={DEMO_URL} target="_blank" rel="noreferrer">
+                    <span>Explore Easy Connect</span><span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="text-link text-link-muted" href="mailto:peter.sidorov.dev@gmail.com">
+                    <span>Email me</span><span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="text-link text-link-muted" href={CV_URL} target="_blank" rel="noreferrer">
+                    <span>My CV</span><span aria-hidden="true">↗</span>
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a className="text-link" href={CV_URL} target="_blank" rel="noreferrer">
+                    <span>Download CV</span><span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="text-link text-link-muted" href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">
+                    <span>GitHub</span><span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="text-link text-link-muted" href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer">
+                    <span>LinkedIn</span><span aria-hidden="true">↗</span>
+                  </a>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -270,15 +264,10 @@ export default function Home() {
         {/*   </div> */}
         {/* </div> */}
 
-        <a className="scroll-cue" href="#experience" aria-label="Scroll to experience">
-          <span className="scroll-cue-line" />
-          <span>Scroll to explore</span>
-        </a>
       </section>
 
       <section
         id="experience"
-        ref={experienceRef}
         className="experience relative z-[1] mx-auto w-full max-w-[1600px] px-6 py-28 md:px-12 lg:px-[7.2vw]"
         aria-labelledby="experience-title"
       >
@@ -337,7 +326,6 @@ export default function Home() {
 
       <section
         id="expertise"
-        ref={expertiseRef}
         className="expertise-section relative z-[1] mx-auto w-full max-w-[1600px] px-6 py-28 md:px-12 lg:px-[7.2vw]"
         aria-labelledby="expertise-title"
       >
@@ -390,7 +378,6 @@ export default function Home() {
 
       <section
         id="contact"
-        ref={contactRef}
         className="contact-section relative z-[1] mx-auto flex min-h-[82svh] w-full max-w-[1600px] flex-col justify-between px-6 py-28 md:px-12 lg:px-[7.2vw]"
         aria-labelledby="contact-title"
       >
@@ -438,3 +425,4 @@ export default function Home() {
     </main>
   );
 }
+
