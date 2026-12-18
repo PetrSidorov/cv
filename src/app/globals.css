@@ -121,7 +121,7 @@ a { color: inherit; text-decoration: none; }
 .hero-dot-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
 .bulb-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform: scale(1); transition: transform .24s ease; }
 .hero-bulb { display: block; width: 100%; height: 100%; overflow: visible; color: var(--ink); }
-.bulb-prompt { position: absolute; top: 45%; left: 50%; width: 74%; transform: translate(-50%, -50%); color: var(--ink); font-family: "Filament", var(--font-sans); font-size: clamp(15px, 1.75vw, 24px); line-height: 1; text-align: center; white-space: nowrap; animation: prompt-appear .3s ease both; }
+.bulb-prompt { position: absolute; top: 45%; left: 50%; width: 84%; transform: translate(-50%, -50%); color: var(--ink); font-family: "Filament", var(--font-sans); font-size: clamp(28px, 2.45vw, 34px); letter-spacing: .06em; line-height: 1; text-align: center; white-space: nowrap; animation: prompt-appear .3s ease both; }
 @keyframes prompt-appear { from { opacity: 0; transform: translate(-50%, -43%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @keyframes dot-pulse {
   0% { opacity: .45; transform: scale(.96); }
@@ -234,7 +234,7 @@ a { color: inherit; text-decoration: none; }
   .hero-overline { display: none; }
   .hero-title { font-size: clamp(4.4rem, 17vw, 6.4rem); line-height: .88; }
   .hero-mark { width: 170px; height: 198px; }
-  .bulb-prompt { font-size: clamp(11px, 3vw, 14px); }
+  .bulb-prompt { font-size: clamp(13px, 3.8vw, 17px); }
   .next-cue { margin-top: 0; gap: 10px; font-size: 9px; }
   .next-cue-copy strong, .next-cue-copy > span { font-size: 9px; }
   .chapter-content { justify-content: flex-start; }
