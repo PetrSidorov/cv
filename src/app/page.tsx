@@ -158,8 +158,8 @@ function HeroEmblem({ kind }: { kind: ChapterEmblem }) {
     case "burial":
       return (
         <svg {...shared}>
-          <path d="M29 7 35 25 53 12 40 29 58 32 40 36 52 53 35 40 32 58 28 40 11 52 24 35 6 32 24 28 12 11 29 24Z" />
-          <path d="M31 17 33 27 45 18 37 30 48 32 37 34 45 45 34 37 32 48 30 37 19 45 27 34 16 32 27 30 19 19 30 27Z" />
+          <path d="M28 7h8l4 17 17 4v8l-17 4-4 17h-8l-4-17-17-4v-8l17-4Z" />
+          <path d="m20 19 10 10m14-10L34 29M20 45l10-10m14 10L34 35" />
         </svg>
       );
     case "umbrella":
