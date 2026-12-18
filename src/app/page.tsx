@@ -100,6 +100,7 @@ const chapterNames = [
 ];
 
 export default function Home() {
+  const shellRef = useRef<HTMLElement>(null);
   const inversionTriggerRef = useRef<HTMLButtonElement>(null);
   const inversionOrbRef = useRef<HTMLDivElement>(null);
   const inversionRippleRef = useRef<SVGCircleElement>(null);
@@ -157,16 +158,30 @@ export default function Home() {
         return;
       }
 
+      gsap.set(content, { transformPerspective: 1200, transformOrigin: "50% 50%" });
       gsap.to(content, {
         autoAlpha: 0,
-        y: 8,
-        duration: 0.16,
+        scale: 0.965,
+        z: -70,
+        y: 12,
+        filter: "blur(3px)",
+        duration: 0.2,
+        ease: "power2.in",
         onComplete: () => {
           update();
           gsap.fromTo(
             content,
-            { autoAlpha: 0, y: -8 },
-            { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" },
+            { autoAlpha: 0, scale: 0.96, z: -110, y: 8, filter: "blur(5px)" },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              z: 0,
+              y: 0,
+              filter: "blur(0px)",
+              duration: 0.42,
+              ease: "power3.out",
+              clearProps: "filter,transform",
+            },
           );
         },
       });
@@ -174,6 +189,7 @@ export default function Home() {
 
     gsap.timeline({
       onComplete: () => {
+        shellRef.current?.classList.toggle("theme-light", nextInverted);
         isInvertedRef.current = nextInverted;
         setIsInverted(nextInverted);
         gsap.set(orb, { display: "none" });
@@ -202,7 +218,7 @@ export default function Home() {
     : null;
 
   return (
-    <main className={`cv-shell${isInverted ? " theme-light" : ""}`}>
+    <main ref={shellRef} className={`cv-shell${isInverted ? " theme-light" : ""}`}>
       <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
       <svg className="inversion-ripple" aria-hidden="true" focusable="false">
         <circle ref={inversionRippleRef} cx="0" cy="0" r="0" />
@@ -253,7 +269,6 @@ export default function Home() {
               </p>
               <div className="intro-facts">
                 <span><strong>06+</strong> YEARS OF EXPERIENCE</span>
-                <span><i className="availability-dot" /> AVAILABLE FOR OPPORTUNITIES</span>
               </div>
               <div className="chapter-links">
                 <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
@@ -326,7 +341,6 @@ export default function Home() {
               </p>
               <div className="contact-links">
                 <a href="mailto:peter.sidorov.dev@gmail.com"><span>EMAIL</span><strong>peter.sidorov.dev@gmail.com</strong><b>↗</b></a>
-                <a href="tel:+995595189036"><span>PHONE</span><strong>+995 595 18 90 36</strong><b>↗</b></a>
                 <a href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer"><span>LINKEDIN</span><strong>petersidorovweb</strong><b>↗</b></a>
                 <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer"><span>GITHUB</span><strong>PetrSidorov</strong><b>↗</b></a>
               </div>
