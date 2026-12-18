@@ -135,7 +135,7 @@ export default function Home() {
   const inversionRippleRef = useRef<SVGCircleElement>(null);
   const chapterContentRef = useRef<HTMLDivElement>(null);
   const chapterIndexRef = useRef(0);
-  const moveToChapterRef = useRef<(targetIndex: number) => void>(() => {});
+  const moveToChapterRef = useRef<(targetIndex: number) => void>(() => { });
   const isInvertedRef = useRef(false);
   const isAnimatingRef = useRef(false);
   const hasEnteredRef = useRef(false);
@@ -361,7 +361,7 @@ export default function Home() {
                 From GPS products to an AI-powered support platform built from the ground up.
               </p>
               <div className="intro-facts">
-                <span><strong>06+</strong> YEARS OF EXPERIENCE</span>
+                <span><strong>6+</strong> YEARS OF EXPERIENCE</span>
               </div>
               <div className="chapter-links">
                 <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
