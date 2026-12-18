@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 
 const CV_URL =
@@ -106,8 +106,10 @@ export default function Home() {
   const inversionRippleRef = useRef<SVGCircleElement>(null);
   const chapterContentRef = useRef<HTMLDivElement>(null);
   const chapterIndexRef = useRef(0);
+  const moveToChapterRef = useRef<(targetIndex: number) => void>(() => {});
   const isInvertedRef = useRef(false);
   const isAnimatingRef = useRef(false);
+  const hasEnteredRef = useRef(false);
   const [chapterIndex, setChapterIndex] = useState(0);
   const [isInverted, setIsInverted] = useState(false);
 
@@ -129,7 +131,8 @@ export default function Home() {
     isAnimatingRef.current = true;
     const nextInverted = targetIndex % 2 === 1;
     const expand = nextInverted !== isInvertedRef.current;
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.95;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduceMotion ? 0 : targetIndex === 5 ? 1.02 : targetIndex === 6 ? 0.98 : 0.9;
     const bounds = trigger.getBoundingClientRect();
     const originX = bounds.left + bounds.width / 2;
     const originY = bounds.top + bounds.height / 2;
@@ -202,6 +205,8 @@ export default function Home() {
       .call(swapChapter, [], duration * 0.48);
   };
 
+  moveToChapterRef.current = moveToChapter;
+
   const goForward = () => {
     moveToChapter((chapterIndexRef.current + 1) % chapterNames.length);
   };
@@ -211,6 +216,59 @@ export default function Home() {
       moveToChapter(chapterIndexRef.current - 1);
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.isContentEditable || target?.closest("input, textarea, select, [contenteditable='true']")) return;
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveToChapterRef.current((chapterIndexRef.current + 1) % chapterNames.length);
+      } else if (event.key === "ArrowLeft") {
+        if (chapterIndexRef.current > 0) {
+          event.preventDefault();
+          moveToChapterRef.current(chapterIndexRef.current - 1);
+        }
+      } else if (event.code === "Space" && !target?.closest("button, a")) {
+        event.preventDefault();
+        moveToChapterRef.current((chapterIndexRef.current + 1) % chapterNames.length);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!hasEnteredRef.current) {
+      hasEnteredRef.current = true;
+      return;
+    }
+
+    const content = chapterContentRef.current;
+    const title = content?.querySelector<HTMLElement>(".chapter-title");
+    if (!content || !title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const supportingContent = content.querySelectorAll<HTMLElement>(
+      ".chapter-lead, .role-context, .chapter-achievements li, .intro-facts, .chapter-links, .role-bottom, .expertise-grid, .education-line, .language-line, .contact-links a",
+    );
+
+    gsap.fromTo(
+      title,
+      { autoAlpha: 0, y: 16 },
+      { autoAlpha: 1, y: 0, duration: 0.36, delay: 0.04, ease: "power3.out", clearProps: "transform,opacity,visibility" },
+    );
+    if (supportingContent.length) {
+      gsap.fromTo(
+        supportingContent,
+        { autoAlpha: 0, y: 9 },
+        { autoAlpha: 1, y: 0, duration: 0.32, delay: 0.13, stagger: 0.045, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+      );
+    }
+  }, [chapterIndex]);
 
   const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
   const currentRole = chapterIndex > 0 && chapterIndex < 5
@@ -244,6 +302,7 @@ export default function Home() {
                 ref={inversionTriggerRef}
                 className="hero-dot-trigger"
                 type="button"
+                aria-keyshortcuts="ArrowRight Space"
                 aria-label={chapterIndex === chapterNames.length - 1
                   ? "Restart from the introduction"
                   : `Next: ${nextChapter}`}
@@ -350,7 +409,7 @@ export default function Home() {
       </section>
 
       <footer className="chapter-controls">
-        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0}>
+        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
           <span aria-hidden="true">←</span> Back
         </button>
         <div className="chapter-progress" aria-label={`Section ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
@@ -358,6 +417,7 @@ export default function Home() {
             {chapterNames.map((name, index) => (
               <span className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"} key={name} />
             ))}
+            <span className="progress-marker" style={{ left: `${((chapterIndex + 0.5) / chapterNames.length) * 100}%` }} />
           </div>
           <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
         </div>
