@@ -102,8 +102,9 @@ export default function Home() {
     const trigger = inversionTriggerRef.current;
     const orb = inversionOrbRef.current;
     const ripple = inversionRippleRef.current;
+    const rippleSvg = ripple?.ownerSVGElement;
 
-    if (!trigger || !orb || !ripple || isAnimatingRef.current) return;
+    if (!trigger || !orb || !ripple || !rippleSvg || isAnimatingRef.current) return;
 
     isAnimatingRef.current = true;
     const expand = !isInvertedRef.current;
@@ -121,6 +122,7 @@ export default function Home() {
     if (expand) {
       gsap.set(orb, { display: "block", clipPath: initialClip });
       gsap.set(ripple, { attr: { cx: originX, cy: originY, r: 8 } });
+      gsap.set(rippleSvg, { visibility: "visible" });
     }
 
     const updateCopy = () => {
@@ -149,7 +151,10 @@ export default function Home() {
 
     gsap.timeline({
       onComplete: () => {
-        if (!expand) gsap.set(orb, { display: "none" });
+        if (!expand) {
+          gsap.set(orb, { display: "none" });
+          gsap.set(rippleSvg, { visibility: "hidden" });
+        }
         isAnimatingRef.current = false;
       },
     })
