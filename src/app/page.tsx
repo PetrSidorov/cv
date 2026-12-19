@@ -318,6 +318,7 @@ export default function Home() {
                   <InteractiveRubiksCube
                     scrambleKey={scrambleKey}
                     inkColor={isInverted ? "#10100e" : "#ffffe2"}
+                    contrastColor={isInverted ? "#ffffe2" : "#10100e"}
                   />
                 </span>
               </button>

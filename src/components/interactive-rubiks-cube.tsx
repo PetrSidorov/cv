@@ -5,8 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import {
   BoxGeometry,
+  DoubleSide,
   Group,
   MeshBasicMaterial,
+  PlaneGeometry,
 } from "three";
 
 type Axis = "x" | "y" | "z";
@@ -16,6 +18,7 @@ type Cubelet = { id: number; x: number; y: number; z: number };
 
 const GRID_SPACING = 1.04;
 const cubeletGeometry = new BoxGeometry(0.96, 0.96, 0.96);
+const stickerGeometry = new PlaneGeometry(0.78, 0.78);
 const turns: Axis[] = ["x", "y", "z"];
 
 function makeScramble(length = 5): CubeMove[] {
@@ -38,10 +41,12 @@ function makeScramble(length = 5): CubeMove[] {
 function CubeScene({
   scrambleKey,
   inkColor,
+  contrastColor,
   reducedMotion,
 }: {
   scrambleKey: number;
   inkColor: string;
+  contrastColor: string;
   reducedMotion: boolean;
 }) {
   const rootRef = useRef<Group>(null);
@@ -59,9 +64,17 @@ function CubeScene({
     return result;
   }, []);
 
-  const surfaceMaterial = useMemo(() => new MeshBasicMaterial({ color: inkColor }), [inkColor]);
+  const surfaceMaterials = useMemo(() => ({
+    body: new MeshBasicMaterial({ color: inkColor }),
+    ink: new MeshBasicMaterial({ color: inkColor, side: DoubleSide }),
+    contrast: new MeshBasicMaterial({ color: contrastColor, side: DoubleSide }),
+  }), [contrastColor, inkColor]);
 
-  useEffect(() => () => surfaceMaterial.dispose(), [surfaceMaterial]);
+  useEffect(() => () => {
+    surfaceMaterials.body.dispose();
+    surfaceMaterials.ink.dispose();
+    surfaceMaterials.contrast.dispose();
+  }, [surfaceMaterials]);
 
   useEffect(() => {
     if (scrambleKey === 0) return;
@@ -126,7 +139,50 @@ function CubeScene({
             else cubieRefs.current.delete(cubie.id);
           }}
         >
-          <mesh geometry={cubeletGeometry} material={surfaceMaterial} />
+          <mesh geometry={cubeletGeometry} material={surfaceMaterials.body} />
+          {cubie.x === 1 && (
+            <mesh
+              geometry={stickerGeometry}
+              material={surfaceMaterials.contrast}
+              position={[0.481, 0, 0]}
+              rotation={[0, Math.PI / 2, 0]}
+            />
+          )}
+          {cubie.x === -1 && (
+            <mesh
+              geometry={stickerGeometry}
+              material={surfaceMaterials.contrast}
+              position={[-0.481, 0, 0]}
+              rotation={[0, -Math.PI / 2, 0]}
+            />
+          )}
+          {cubie.y === 1 && (
+            <mesh
+              geometry={stickerGeometry}
+              material={surfaceMaterials.ink}
+              position={[0, 0.481, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
+            />
+          )}
+          {cubie.y === -1 && (
+            <mesh
+              geometry={stickerGeometry}
+              material={surfaceMaterials.ink}
+              position={[0, -0.481, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+            />
+          )}
+          {cubie.z === 1 && (
+            <mesh geometry={stickerGeometry} material={surfaceMaterials.ink} position={[0, 0, 0.481]} />
+          )}
+          {cubie.z === -1 && (
+            <mesh
+              geometry={stickerGeometry}
+              material={surfaceMaterials.ink}
+              position={[0, 0, -0.481]}
+              rotation={[0, Math.PI, 0]}
+            />
+          )}
         </group>
       ))}
     </group>
@@ -157,9 +213,11 @@ function CubeFallback() {
 export function InteractiveRubiksCube({
   scrambleKey,
   inkColor,
+  contrastColor,
 }: {
   scrambleKey: number;
   inkColor: string;
+  contrastColor: string;
 }) {
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -182,6 +240,7 @@ export function InteractiveRubiksCube({
         <CubeScene
           scrambleKey={scrambleKey}
           inkColor={inkColor}
+          contrastColor={contrastColor}
           reducedMotion={reducedMotion}
         />
       </Canvas>
