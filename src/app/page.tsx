@@ -99,35 +99,19 @@ const chapterNames = [
   "Contact",
 ];
 
-function PSLogo() {
+function RubiksCube() {
+  const faces = ["front", "right", "top"] as const;
+
   return (
-    <svg
-      className="ps-logo-mark"
-      viewBox="0 0 120 120"
-      fill="none"
-      focusable={false}
-      aria-hidden="true"
-    >
-      <g className="ps-logo-piece ps-logo-piece--top">
-        <path d="M60 12 102 36 60 60 18 36Z" fill="var(--ink)" />
-      </g>
-      <g className="ps-logo-piece ps-logo-piece--left">
-        <path d="M18 36 60 60v48L18 84Z" fill="var(--ink)" fillOpacity=".76" />
-      </g>
-      <g className="ps-logo-piece ps-logo-piece--right">
-        <path d="M60 60 102 36v48L60 108Z" fill="var(--ink)" fillOpacity=".9" />
-      </g>
-      <path
-        className="ps-logo-seams"
-        d="m18 36 42 24 42-24M60 60v2M60 86v22"
-        stroke="var(--canvas)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <g className="ps-logo-piece ps-logo-piece--letters">
-        <text x="60" y="78" textAnchor="middle" className="ps-logo-type">p.s.</text>
-      </g>
-    </svg>
+    <div className="rubiks-cube" aria-hidden="true">
+      {faces.map((face) => (
+        <div className={`rubiks-cube-face rubiks-cube-face--${face}`} key={face}>
+          {Array.from({ length: 9 }, (_, index) => (
+            <span className="rubiks-cube-cell" key={index} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -329,10 +313,10 @@ export default function Home() {
         <div className="hero-anchor">
           {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
           <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
-            <span className="ps-logo-frame">
+            <span className="cube-logo-frame">
               <button
                 ref={inversionTriggerRef}
-                className="ps-logo-trigger"
+                className="cube-logo-trigger"
                 type="button"
                 aria-keyshortcuts="ArrowRight Space"
                 aria-label={chapterIndex === chapterNames.length - 1
@@ -340,8 +324,8 @@ export default function Home() {
                   : `Next: ${nextChapter}`}
                 onClick={goForward}
               >
-                <span className="ps-logo-stage" data-spin={logoSpinKey}>
-                  <PSLogo key={logoSpinKey} />
+                <span className="cube-logo-stage" data-spin={logoSpinKey}>
+                  <RubiksCube key={logoSpinKey} />
                 </span>
               </button>
             </span>

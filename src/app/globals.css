@@ -84,13 +84,13 @@ a { color: inherit; text-decoration: none; }
 .hero-anchor { align-self: center; min-width: 0; }
 .hero-overline { margin: 0 0 30px; color: var(--faint); font-size: 15px; letter-spacing: .11em; line-height: 1.7; }
 .hero-title { display: flex; align-items: center; width: fit-content; margin: 0; font-family: var(--font-display); font-size: clamp(6rem, 12vw, 10.5rem); font-weight: 400; letter-spacing: -.078em; line-height: .87; }
-.ps-logo-frame {
+.cube-logo-frame {
   position: relative;
   display: inline-flex;
   width: clamp(280px, 30vw, 390px);
   height: clamp(320px, 34vw, 420px);
 }
-.ps-logo-trigger {
+.cube-logo-trigger {
   position: relative;
   z-index: 2;
   display: grid;
@@ -106,7 +106,7 @@ a { color: inherit; text-decoration: none; }
   font: inherit;
   cursor: pointer;
 }
-.ps-logo-trigger::after {
+.cube-logo-trigger::after {
   position: absolute;
   inset: -14px;
   transform: scale(.96);
@@ -118,30 +118,42 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 
-.ps-logo-trigger:focus-visible::after { animation: none; opacity: .8; }
-.ps-logo-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
-.ps-logo-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
-.ps-logo-mark { display: block; width: 100%; height: 100%; overflow: visible; color: var(--ink); transform-style: preserve-3d; }
-.ps-logo-piece { transform-box: fill-box; transform-origin: center; transform-style: preserve-3d; backface-visibility: hidden; }
-.ps-logo-type { fill: var(--canvas); font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -.08em; }
-.ps-logo-stage[data-spin]:not([data-spin="0"]) .ps-logo-piece--top { animation: ps-cube-spin-x .6s cubic-bezier(.2,.75,.25,1) both; }
-.ps-logo-stage[data-spin]:not([data-spin="0"]) .ps-logo-piece--left { animation: ps-cube-spin-y .6s cubic-bezier(.2,.75,.25,1) .035s both; }
-.ps-logo-stage[data-spin]:not([data-spin="0"]) .ps-logo-piece--right { animation: ps-cube-spin-x .6s cubic-bezier(.2,.75,.25,1) .07s both; }
-.ps-logo-stage[data-spin]:not([data-spin="0"]) .ps-logo-piece--letters { animation: ps-cube-spin-z .56s cubic-bezier(.2,.75,.25,1) .025s both; }
-@keyframes ps-cube-spin-x {
-  0%, 100% { transform: rotateX(0deg) translateZ(0); }
-  30% { transform: rotateX(90deg) translateZ(18px); }
-  65% { transform: rotateX(180deg) translateZ(8px); }
+.cube-logo-trigger:focus-visible::after { animation: none; opacity: .8; }
+.cube-logo-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
+.cube-logo-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+.rubiks-cube {
+  --cube-size: clamp(142px, 16vw, 196px);
+  --cube-depth: clamp(71px, 8vw, 98px);
+  position: relative;
+  width: var(--cube-size);
+  aspect-ratio: 1;
+  transform: rotateX(-28deg) rotateY(-38deg);
+  transform-style: preserve-3d;
 }
-@keyframes ps-cube-spin-y {
-  0%, 100% { transform: rotateY(0deg) translateZ(0); }
-  30% { transform: rotateY(-90deg) translateZ(18px); }
-  65% { transform: rotateY(-180deg) translateZ(8px); }
+.rubiks-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  background: var(--canvas);
+  backface-visibility: hidden;
 }
-@keyframes ps-cube-spin-z {
-  0%, 100% { transform: rotateZ(0deg) translateZ(0); }
-  35% { transform: rotateZ(90deg) translateZ(14px); }
-  68% { transform: rotateZ(180deg) translateZ(6px); }
+.rubiks-cube-face--front { transform: translateZ(var(--cube-depth)); }
+.rubiks-cube-face--right { transform: rotateY(90deg) translateZ(var(--cube-depth)); }
+.rubiks-cube-face--top { transform: rotateX(90deg) translateZ(var(--cube-depth)); }
+.rubiks-cube-cell { min-width: 0; min-height: 0; background: var(--ink); }
+.cube-logo-stage[data-spin]:not([data-spin="0"]) .rubiks-cube {
+  animation: rubiks-cube-tumble .82s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes rubiks-cube-tumble {
+  0% { transform: rotateX(-28deg) rotateY(-38deg) scale(1); }
+  24% { transform: rotateX(62deg) rotateY(-38deg) scale(1.04); }
+  49% { transform: rotateX(62deg) rotateY(52deg) scale(1.04); }
+  76% { transform: rotateX(332deg) rotateY(52deg) scale(1); }
+  100% { transform: rotateX(332deg) rotateY(322deg) scale(1); }
 }
 @keyframes dot-pulse {
   0% { opacity: .45; transform: scale(.96); }
@@ -253,7 +265,7 @@ a { color: inherit; text-decoration: none; }
   .hero-anchor { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; column-gap: 22px; }
   .hero-overline { display: none; }
   .hero-title { font-size: clamp(4.4rem, 17vw, 6.4rem); line-height: .88; }
-  .ps-logo-frame { width: 170px; height: 198px; }
+  .cube-logo-frame { width: 170px; height: 198px; }
   
   .next-cue { margin-top: 0; gap: 10px; font-size: 14px; }
   .next-cue-copy strong, .next-cue-copy > span { font-size: 14px; }
@@ -309,7 +321,7 @@ a { color: inherit; text-decoration: none; }
   .screen-layout { padding-inline: 16px; }
   .hero-anchor { column-gap: 14px; }
   .hero-title { font-size: 4.1rem; }
-  .ps-logo-frame { width: 136px; height: 158px; }
+  .cube-logo-frame { width: 136px; height: 158px; }
   .next-cue-copy > span { max-width: 16ch; }
   .chapter-controls { min-height: 56px; padding-inline: 16px; }
   .progress-segment { width: 13px; }
@@ -329,10 +341,10 @@ a { color: inherit; text-decoration: none; }
   .education-line, .language-line { margin-top: 8px; padding-top: 8px; }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  .ps-logo-frame { width: 136px; height: 158px; }
+  .cube-logo-frame { width: 136px; height: 158px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .ps-logo-trigger::after { animation: none; }
-  .ps-logo-stage, .ps-logo-piece { animation-duration: .01ms !important; animation-delay: 0ms !important; transition: none; }
+  .cube-logo-trigger::after { animation: none; }
+  .cube-logo-stage, .rubiks-cube { animation-duration: .01ms !important; animation-delay: 0ms !important; transition: none; }
 }
