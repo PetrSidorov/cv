@@ -7,7 +7,6 @@ import {
   BoxGeometry,
   Group,
   MeshBasicMaterial,
-  PlaneGeometry,
 } from "three";
 
 type Axis = "x" | "y" | "z";
@@ -17,7 +16,6 @@ type Cubelet = { id: number; x: number; y: number; z: number };
 
 const GRID_SPACING = 1.04;
 const cubeletGeometry = new BoxGeometry(0.96, 0.96, 0.96);
-const stickerGeometry = new PlaneGeometry(0.84, 0.84);
 const turns: Axis[] = ["x", "y", "z"];
 
 function makeScramble(length = 5): CubeMove[] {
@@ -40,12 +38,10 @@ function makeScramble(length = 5): CubeMove[] {
 function CubeScene({
   scrambleKey,
   inkColor,
-  canvasColor,
   reducedMotion,
 }: {
   scrambleKey: number;
   inkColor: string;
-  canvasColor: string;
   reducedMotion: boolean;
 }) {
   const rootRef = useRef<Group>(null);
@@ -63,20 +59,9 @@ function CubeScene({
     return result;
   }, []);
 
-  const materials = useMemo(
-    () => ({
-      body: new MeshBasicMaterial({ color: inkColor }),
-      ink: new MeshBasicMaterial({ color: inkColor }),
-      canvas: new MeshBasicMaterial({ color: canvasColor }),
-    }),
-    [canvasColor, inkColor],
-  );
+  const surfaceMaterial = useMemo(() => new MeshBasicMaterial({ color: inkColor }), [inkColor]);
 
-  useEffect(() => () => {
-    materials.body.dispose();
-    materials.ink.dispose();
-    materials.canvas.dispose();
-  }, [materials]);
+  useEffect(() => () => surfaceMaterial.dispose(), [surfaceMaterial]);
 
   useEffect(() => {
     if (scrambleKey === 0) return;
@@ -141,29 +126,11 @@ function CubeScene({
             else cubieRefs.current.delete(cubie.id);
           }}
         >
-          <mesh geometry={cubeletGeometry} material={materials.body} />
-          {cubie.x === 1 && <Sticker position={[0.481, 0, 0]} rotation={[0, Math.PI / 2, 0]} material={materials.ink} />}
-          {cubie.x === -1 && <Sticker position={[-0.481, 0, 0]} rotation={[0, -Math.PI / 2, 0]} material={materials.canvas} />}
-          {cubie.y === 1 && <Sticker position={[0, 0.481, 0]} rotation={[-Math.PI / 2, 0, 0]} material={materials.ink} />}
-          {cubie.y === -1 && <Sticker position={[0, -0.481, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.canvas} />}
-          {cubie.z === 1 && <Sticker position={[0, 0, 0.481]} rotation={[0, 0, 0]} material={materials.ink} />}
-          {cubie.z === -1 && <Sticker position={[0, 0, -0.481]} rotation={[0, Math.PI, 0]} material={materials.canvas} />}
+          <mesh geometry={cubeletGeometry} material={surfaceMaterial} />
         </group>
       ))}
     </group>
   );
-}
-
-function Sticker({
-  position,
-  rotation,
-  material,
-}: {
-  position: [number, number, number];
-  rotation: [number, number, number];
-  material: MeshBasicMaterial;
-}) {
-  return <mesh position={position} rotation={rotation} geometry={stickerGeometry} material={material} />;
 }
 
 function supportsWebGL() {
@@ -190,13 +157,11 @@ function CubeFallback() {
 export function InteractiveRubiksCube({
   scrambleKey,
   inkColor,
-  canvasColor,
 }: {
   scrambleKey: number;
   inkColor: string;
-  canvasColor: string;
 }) {
-  const [webglAvailable, setWebglAvailable] = useState(false);
+  const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -204,25 +169,26 @@ export function InteractiveRubiksCube({
     setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  return (
+  if (webglAvailable === null) return null;
+
+  return webglAvailable ? (
     <div className="rubiks-cube-canvas-shell" aria-hidden="true">
-      {webglAvailable ? (
-        <Canvas
-          camera={{ position: [4.4, 4, 5.4], fov: 33 }}
-          dpr={[1, 1.5]}
-          gl={{ alpha: true, antialias: true }}
-          frameloop="always"
-        >
-          <CubeScene
-            scrambleKey={scrambleKey}
-            inkColor={inkColor}
-            canvasColor={canvasColor}
-            reducedMotion={reducedMotion}
-          />
-        </Canvas>
-      ) : (
-        <CubeFallback />
-      )}
+      <Canvas
+        camera={{ position: [5.6, 5.2, 6.6], fov: 40, near: 0.1, far: 100 }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: true }}
+        frameloop="always"
+      >
+        <CubeScene
+          scrambleKey={scrambleKey}
+          inkColor={inkColor}
+          reducedMotion={reducedMotion}
+        />
+      </Canvas>
+    </div>
+  ) : (
+    <div className="rubiks-cube-canvas-shell" aria-hidden="true">
+      <CubeFallback />
     </div>
   );
 }

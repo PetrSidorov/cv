@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 
 const InteractiveRubiksCube = dynamic(
   () => import("@/components/interactive-rubiks-cube").then((module) => module.InteractiveRubiksCube),
-  { ssr: false, loading: () => <RubiksCubeFallback /> },
+  { ssr: false, loading: () => null },
 );
 
 const CV_URL =
@@ -104,18 +104,6 @@ const chapterNames = [
   "Technical expertise",
   "Contact",
 ];
-
-function RubiksCubeFallback() {
-  return (
-    <div className="rubiks-cube-fallback" aria-hidden="true">
-      {["front", "right", "top"].map((face) => (
-        <div className={`rubiks-cube-face rubiks-cube-face--${face}`} key={face}>
-          {Array.from({ length: 9 }, (_, index) => <span className="rubiks-cube-cell" key={index} />)}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function Home() {
   const shellRef = useRef<HTMLElement>(null);
@@ -330,7 +318,6 @@ export default function Home() {
                   <InteractiveRubiksCube
                     scrambleKey={scrambleKey}
                     inkColor={isInverted ? "#10100e" : "#ffffe2"}
-                    canvasColor={isInverted ? "#ffffe2" : "#10100e"}
                   />
                 </span>
               </button>

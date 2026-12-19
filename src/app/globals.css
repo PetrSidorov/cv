@@ -121,7 +121,7 @@ a { color: inherit; text-decoration: none; }
 .cube-logo-trigger:focus-visible::after { animation: none; opacity: .8; }
 .cube-logo-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
 .cube-logo-stage { position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; transform-style: preserve-3d; }
-.rubiks-cube-canvas-shell { width: min(100%, 280px); height: min(100%, 280px); }
+.rubiks-cube-canvas-shell { width: min(100%, 320px); height: min(100%, 320px); }
 .rubiks-cube-canvas-shell canvas { display: block; width: 100% !important; height: 100% !important; }
 .rubiks-cube-fallback {
   --cube-size: clamp(142px, 16vw, 196px);
