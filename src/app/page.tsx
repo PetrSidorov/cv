@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gsap } from "gsap";
+
+const InteractiveRubiksCube = dynamic(
+  () => import("@/components/interactive-rubiks-cube").then((module) => module.InteractiveRubiksCube),
+  { ssr: false, loading: () => <RubiksCubeFallback /> },
+);
 
 const CV_URL =
   "https://docs.google.com/document/d/17WJqDpGHLVUhniuVABfYv54Kn4zcs9_hIxtMfcJ4e0g/export?format=pdf";
@@ -99,16 +105,12 @@ const chapterNames = [
   "Contact",
 ];
 
-function RubiksCube() {
-  const faces = ["front", "right", "top"] as const;
-
+function RubiksCubeFallback() {
   return (
-    <div className="rubiks-cube" aria-hidden="true">
-      {faces.map((face) => (
+    <div className="rubiks-cube-fallback" aria-hidden="true">
+      {["front", "right", "top"].map((face) => (
         <div className={`rubiks-cube-face rubiks-cube-face--${face}`} key={face}>
-          {Array.from({ length: 9 }, (_, index) => (
-            <span className="rubiks-cube-cell" key={index} />
-          ))}
+          {Array.from({ length: 9 }, (_, index) => <span className="rubiks-cube-cell" key={index} />)}
         </div>
       ))}
     </div>
@@ -127,7 +129,7 @@ export default function Home() {
   const isAnimatingRef = useRef(false);
   const hasEnteredRef = useRef(false);
   const [chapterIndex, setChapterIndex] = useState(0);
-  const [logoSpinKey, setLogoSpinKey] = useState(0);
+  const [scrambleKey, setScrambleKey] = useState(0);
   const [isInverted, setIsInverted] = useState(false);
 
   const moveToChapter = (targetIndex: number) => {
@@ -146,7 +148,7 @@ export default function Home() {
     ) return;
 
     isAnimatingRef.current = true;
-    setLogoSpinKey((current) => current + 1);
+    setScrambleKey((current) => current + 1);
     const nextInverted = targetIndex % 2 === 1;
     const expand = nextInverted !== isInvertedRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -324,8 +326,12 @@ export default function Home() {
                   : `Next: ${nextChapter}`}
                 onClick={goForward}
               >
-                <span className="cube-logo-stage" data-spin={logoSpinKey}>
-                  <RubiksCube key={logoSpinKey} />
+                <span className="cube-logo-stage">
+                  <InteractiveRubiksCube
+                    scrambleKey={scrambleKey}
+                    inkColor={isInverted ? "#10100e" : "#ffffe2"}
+                    canvasColor={isInverted ? "#ffffe2" : "#10100e"}
+                  />
                 </span>
               </button>
             </span>
