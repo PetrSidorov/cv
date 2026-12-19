@@ -147,6 +147,7 @@ a { color: inherit; text-decoration: none; }
 .rubiks-cube-face--right { transform: rotateY(90deg) translateZ(var(--cube-depth)); }
 .rubiks-cube-face--top { transform: rotateX(90deg) translateZ(var(--cube-depth)); }
 .rubiks-cube-cell { min-width: 0; min-height: 0; background: var(--ink); }
+.rubiks-cube-face--right .rubiks-cube-cell { background: var(--canvas); box-shadow: inset 0 0 0 1px var(--ink); }
 @keyframes dot-pulse {
   0% { opacity: .45; transform: scale(.96); }
   80%, 100% { opacity: 0; transform: scale(1.025); }

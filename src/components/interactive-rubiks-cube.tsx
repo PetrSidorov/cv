@@ -4,24 +4,29 @@ import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import {
-  BoxGeometry,
-  DoubleSide,
   Group,
-  MeshBasicMaterial,
-  PlaneGeometry,
+  MeshStandardMaterial,
 } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 type Axis = "x" | "y" | "z";
 type Layer = -1 | 1;
 type CubeMove = { axis: Axis; layer: Layer; direction: -1 | 1 };
 type Cubelet = { id: number; x: number; y: number; z: number };
+type Sticker = {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  material: "ink" | "contrast";
+};
 
-const GRID_SPACING = 1.04;
-const cubeletGeometry = new BoxGeometry(0.96, 0.96, 0.96);
-const stickerGeometry = new PlaneGeometry(0.78, 0.78);
+const GRID_SPACING = 0.34;
+const CUBELET_SIZE = 0.32;
+const STICKER_CENTER = 0.1615;
+const cubeletGeometry = new RoundedBoxGeometry(CUBELET_SIZE, CUBELET_SIZE, CUBELET_SIZE, 3, 0.045);
+const stickerGeometry = new RoundedBoxGeometry(0.286, 0.286, 0.018, 3, 0.025);
 const turns: Axis[] = ["x", "y", "z"];
 
-function makeScramble(length = 5): CubeMove[] {
+function makeScramble(length = 10): CubeMove[] {
   const moves: CubeMove[] = [];
 
   while (moves.length < length) {
@@ -36,6 +41,31 @@ function makeScramble(length = 5): CubeMove[] {
   }
 
   return moves;
+}
+
+function stickersFor(cubelet: Cubelet): Sticker[] {
+  const stickers: Sticker[] = [];
+
+  if (cubelet.x === 1) {
+    stickers.push({ position: [STICKER_CENTER, 0, 0], rotation: [0, Math.PI / 2, 0], material: "contrast" });
+  }
+  if (cubelet.x === -1) {
+    stickers.push({ position: [-STICKER_CENTER, 0, 0], rotation: [0, -Math.PI / 2, 0], material: "contrast" });
+  }
+  if (cubelet.y === 1) {
+    stickers.push({ position: [0, STICKER_CENTER, 0], rotation: [-Math.PI / 2, 0, 0], material: "ink" });
+  }
+  if (cubelet.y === -1) {
+    stickers.push({ position: [0, -STICKER_CENTER, 0], rotation: [Math.PI / 2, 0, 0], material: "ink" });
+  }
+  if (cubelet.z === 1) {
+    stickers.push({ position: [0, 0, STICKER_CENTER], rotation: [0, 0, 0], material: "ink" });
+  }
+  if (cubelet.z === -1) {
+    stickers.push({ position: [0, 0, -STICKER_CENTER], rotation: [0, Math.PI, 0], material: "ink" });
+  }
+
+  return stickers;
 }
 
 function CubeScene({
@@ -63,18 +93,15 @@ function CubeScene({
 
     return result;
   }, []);
-
-  const surfaceMaterials = useMemo(() => ({
-    body: new MeshBasicMaterial({ color: inkColor }),
-    ink: new MeshBasicMaterial({ color: inkColor, side: DoubleSide }),
-    contrast: new MeshBasicMaterial({ color: contrastColor, side: DoubleSide }),
+  const materials = useMemo(() => ({
+    ink: new MeshStandardMaterial({ color: inkColor, roughness: 0.76, metalness: 0 }),
+    contrast: new MeshStandardMaterial({ color: contrastColor, roughness: 0.76, metalness: 0 }),
   }), [contrastColor, inkColor]);
 
   useEffect(() => () => {
-    surfaceMaterials.body.dispose();
-    surfaceMaterials.ink.dispose();
-    surfaceMaterials.contrast.dispose();
-  }, [surfaceMaterials]);
+    materials.ink.dispose();
+    materials.contrast.dispose();
+  }, [materials]);
 
   useEffect(() => {
     if (scrambleKey === 0) return;
@@ -100,7 +127,7 @@ function CubeScene({
 
       activeTween = gsap.to(pivot.rotation, {
         [move.axis]: move.direction * Math.PI / 2,
-        duration: reducedMotion ? 0 : 0.15,
+        duration: reducedMotion ? 0 : 0.12,
         ease: "power2.inOut",
         onComplete: () => {
           if (cancelled) return;
@@ -130,59 +157,25 @@ function CubeScene({
 
   return (
     <group ref={rootRef} rotation={[-0.48, -0.66, 0]}>
-      {cubies.map((cubie) => (
+      {cubies.map((cubelet) => (
         <group
-          key={cubie.id}
-          position={[cubie.x * GRID_SPACING, cubie.y * GRID_SPACING, cubie.z * GRID_SPACING]}
+          key={cubelet.id}
+          position={[cubelet.x * GRID_SPACING, cubelet.y * GRID_SPACING, cubelet.z * GRID_SPACING]}
           ref={(node) => {
-            if (node) cubieRefs.current.set(cubie.id, node);
-            else cubieRefs.current.delete(cubie.id);
+            if (node) cubieRefs.current.set(cubelet.id, node);
+            else cubieRefs.current.delete(cubelet.id);
           }}
         >
-          <mesh geometry={cubeletGeometry} material={surfaceMaterials.body} />
-          {cubie.x === 1 && (
+          <mesh geometry={cubeletGeometry} material={materials.ink} />
+          {stickersFor(cubelet).map((sticker, index) => (
             <mesh
+              key={index}
               geometry={stickerGeometry}
-              material={surfaceMaterials.contrast}
-              position={[0.481, 0, 0]}
-              rotation={[0, Math.PI / 2, 0]}
+              material={materials[sticker.material]}
+              position={sticker.position}
+              rotation={sticker.rotation}
             />
-          )}
-          {cubie.x === -1 && (
-            <mesh
-              geometry={stickerGeometry}
-              material={surfaceMaterials.contrast}
-              position={[-0.481, 0, 0]}
-              rotation={[0, -Math.PI / 2, 0]}
-            />
-          )}
-          {cubie.y === 1 && (
-            <mesh
-              geometry={stickerGeometry}
-              material={surfaceMaterials.ink}
-              position={[0, 0.481, 0]}
-              rotation={[-Math.PI / 2, 0, 0]}
-            />
-          )}
-          {cubie.y === -1 && (
-            <mesh
-              geometry={stickerGeometry}
-              material={surfaceMaterials.ink}
-              position={[0, -0.481, 0]}
-              rotation={[Math.PI / 2, 0, 0]}
-            />
-          )}
-          {cubie.z === 1 && (
-            <mesh geometry={stickerGeometry} material={surfaceMaterials.ink} position={[0, 0, 0.481]} />
-          )}
-          {cubie.z === -1 && (
-            <mesh
-              geometry={stickerGeometry}
-              material={surfaceMaterials.ink}
-              position={[0, 0, -0.481]}
-              rotation={[0, Math.PI, 0]}
-            />
-          )}
+          ))}
         </group>
       ))}
     </group>
@@ -237,6 +230,9 @@ export function InteractiveRubiksCube({
         gl={{ alpha: true, antialias: true }}
         frameloop="always"
       >
+        <ambientLight intensity={1.65} />
+        <directionalLight position={[4, 6, 7]} intensity={1.7} />
+        <directionalLight position={[-4, -5, -3]} intensity={0.55} />
         <CubeScene
           scrambleKey={scrambleKey}
           inkColor={inkColor}
