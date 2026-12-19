@@ -33,6 +33,7 @@ const STICKER_COLORS: Record<StickerColor, string> = {
 const GRID_SPACING = 0.34;
 const CUBELET_SIZE = 0.32;
 const STICKER_CENTER = 0.1615;
+const CUBE_SCALE = 1.12;
 const cubeletGeometry = new RoundedBoxGeometry(CUBELET_SIZE, CUBELET_SIZE, CUBELET_SIZE, 3, 0.045);
 const stickerGeometry = new RoundedBoxGeometry(0.286, 0.286, 0.018, 3, 0.025);
 const turns: Axis[] = ["x", "y", "z"];
@@ -167,7 +168,7 @@ function CubeScene({
   }, [reducedMotion, scrambleKey]);
 
   return (
-    <group ref={rootRef} rotation={[-0.48, -0.66, 0]}>
+    <group ref={rootRef} rotation={[-0.48, -0.66, 0]} scale={CUBE_SCALE}>
       {cubies.map((cubelet) => (
         <group
           key={cubelet.id}
