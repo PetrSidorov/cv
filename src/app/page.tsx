@@ -99,46 +99,34 @@ const chapterNames = [
   "Contact",
 ];
 
-const bulbPrompts = [
-  "press me",
-  "one more time",
-  "press again",
-  "keep going",
-  "one more time",
-  "press again",
-  "start again",
-] as const;
-
-function HeroBulb({ prompt }: { prompt: string }) {
+function PSLogo() {
   return (
     <svg
-      className="hero-bulb"
-      viewBox="0 0 120 140"
+      className="ps-logo-mark"
+      viewBox="0 0 120 120"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.15"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       focusable={false}
       aria-hidden="true"
     >
-      <defs>
-        <path id="bulb-prompt-curve" d="M20 59Q60 47 100 59" />
-      </defs>
-
-      <g strokeWidth="1.35">
-        <path d="M60 2v8M31 14l-6-6M89 14l6-6M13 37l-7-3M107 37l7-3M10 58H2M110 58h8" />
+      <g className="ps-logo-piece ps-logo-piece--top">
+        <path d="M60 12 102 36 60 60 18 36Z" fill="var(--ink)" />
       </g>
-
-      <path d="M60 14C38 14 21 31 21 52c0 15 8 26 17 36 5 6 8 11 8 17v1h28v-1c0-6 3-11 8-17 9-10 17-21 17-36C99 31 82 14 60 14Z" />
-      <path d="M46 106h28c4 0 6 3 5 6 2 3 2 6-1 8 2 3 1 6-2 9-4 5-10 8-16 8s-12-3-16-8c-3-3-4-6-2-9-3-2-3-5-1-8-1-3 1-6 5-6Z" />
-      <path d="M42 112h36M41 120h38M43 128h34" />
-
-      <text className="bulb-prompt" stroke="none">
-        <textPath href="#bulb-prompt-curve" startOffset="50%" textAnchor="middle">
-          {prompt.toUpperCase()}
-        </textPath>
-      </text>
+      <g className="ps-logo-piece ps-logo-piece--left">
+        <path d="M18 36 60 60v48L18 84Z" fill="var(--ink)" fillOpacity=".76" />
+      </g>
+      <g className="ps-logo-piece ps-logo-piece--right">
+        <path d="M60 60 102 36v48L60 108Z" fill="var(--ink)" fillOpacity=".9" />
+      </g>
+      <path
+        className="ps-logo-seams"
+        d="m18 36 42 24 42-24M60 60v48"
+        stroke="var(--canvas)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <g className="ps-logo-piece ps-logo-piece--letters">
+        <text x="60" y="78" textAnchor="middle" className="ps-logo-type">p.s.</text>
+      </g>
     </svg>
   );
 }
@@ -155,6 +143,7 @@ export default function Home() {
   const isAnimatingRef = useRef(false);
   const hasEnteredRef = useRef(false);
   const [chapterIndex, setChapterIndex] = useState(0);
+  const [logoSpinKey, setLogoSpinKey] = useState(0);
   const [isInverted, setIsInverted] = useState(false);
 
   const moveToChapter = (targetIndex: number) => {
@@ -173,6 +162,7 @@ export default function Home() {
     ) return;
 
     isAnimatingRef.current = true;
+    setLogoSpinKey((current) => current + 1);
     const nextInverted = targetIndex % 2 === 1;
     const expand = nextInverted !== isInvertedRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -315,7 +305,6 @@ export default function Home() {
   }, [chapterIndex]);
 
   const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
-  const currentBulbPrompt = bulbPrompts[chapterIndex];
   const currentRole = chapterIndex > 0 && chapterIndex < 5
     ? experience[chapterIndex - 1]
     : null;
@@ -340,20 +329,19 @@ export default function Home() {
         <div className="hero-anchor">
           {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
           <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
-            <span className="hero-mark">
+            <span className="ps-logo-frame">
               <button
                 ref={inversionTriggerRef}
-                className="hero-dot-trigger"
+                className="ps-logo-trigger"
                 type="button"
                 aria-keyshortcuts="ArrowRight Space"
                 aria-label={chapterIndex === chapterNames.length - 1
                   ? "Restart from the introduction"
                   : `Next: ${nextChapter}`}
-                aria-description={`Light bulb prompt: ${currentBulbPrompt}`}
                 onClick={goForward}
               >
-                <span key={currentBulbPrompt} className="bulb-stage">
-                  <HeroBulb prompt={currentBulbPrompt} />
+                <span className="ps-logo-stage" data-spin={logoSpinKey}>
+                  <PSLogo key={logoSpinKey} />
                 </span>
               </button>
             </span>
