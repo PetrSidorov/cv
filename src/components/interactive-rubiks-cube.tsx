@@ -16,7 +16,18 @@ type Cubelet = { id: number; x: number; y: number; z: number };
 type Sticker = {
   position: [number, number, number];
   rotation: [number, number, number];
-  material: "ink" | "contrast";
+  material: StickerColor;
+};
+type StickerColor = "red" | "orange" | "white" | "yellow" | "green" | "blue";
+
+const CUBE_BODY = "#10100e";
+const STICKER_COLORS: Record<StickerColor, string> = {
+  white: "#ffffff",
+  yellow: "#ffd500",
+  green: "#009b48",
+  blue: "#0046ad",
+  red: "#b71234",
+  orange: "#ff5800",
 };
 
 const GRID_SPACING = 0.34;
@@ -47,22 +58,22 @@ function stickersFor(cubelet: Cubelet): Sticker[] {
   const stickers: Sticker[] = [];
 
   if (cubelet.x === 1) {
-    stickers.push({ position: [STICKER_CENTER, 0, 0], rotation: [0, Math.PI / 2, 0], material: "contrast" });
+    stickers.push({ position: [STICKER_CENTER, 0, 0], rotation: [0, Math.PI / 2, 0], material: "red" });
   }
   if (cubelet.x === -1) {
-    stickers.push({ position: [-STICKER_CENTER, 0, 0], rotation: [0, -Math.PI / 2, 0], material: "contrast" });
+    stickers.push({ position: [-STICKER_CENTER, 0, 0], rotation: [0, -Math.PI / 2, 0], material: "orange" });
   }
   if (cubelet.y === 1) {
-    stickers.push({ position: [0, STICKER_CENTER, 0], rotation: [-Math.PI / 2, 0, 0], material: "ink" });
+    stickers.push({ position: [0, STICKER_CENTER, 0], rotation: [-Math.PI / 2, 0, 0], material: "white" });
   }
   if (cubelet.y === -1) {
-    stickers.push({ position: [0, -STICKER_CENTER, 0], rotation: [Math.PI / 2, 0, 0], material: "ink" });
+    stickers.push({ position: [0, -STICKER_CENTER, 0], rotation: [Math.PI / 2, 0, 0], material: "yellow" });
   }
   if (cubelet.z === 1) {
-    stickers.push({ position: [0, 0, STICKER_CENTER], rotation: [0, 0, 0], material: "ink" });
+    stickers.push({ position: [0, 0, STICKER_CENTER], rotation: [0, 0, 0], material: "green" });
   }
   if (cubelet.z === -1) {
-    stickers.push({ position: [0, 0, -STICKER_CENTER], rotation: [0, Math.PI, 0], material: "ink" });
+    stickers.push({ position: [0, 0, -STICKER_CENTER], rotation: [0, Math.PI, 0], material: "blue" });
   }
 
   return stickers;
@@ -70,13 +81,9 @@ function stickersFor(cubelet: Cubelet): Sticker[] {
 
 function CubeScene({
   scrambleKey,
-  inkColor,
-  contrastColor,
   reducedMotion,
 }: {
   scrambleKey: number;
-  inkColor: string;
-  contrastColor: string;
   reducedMotion: boolean;
 }) {
   const rootRef = useRef<Group>(null);
@@ -94,13 +101,17 @@ function CubeScene({
     return result;
   }, []);
   const materials = useMemo(() => ({
-    ink: new MeshStandardMaterial({ color: inkColor, roughness: 0.76, metalness: 0 }),
-    contrast: new MeshStandardMaterial({ color: contrastColor, roughness: 0.76, metalness: 0 }),
-  }), [contrastColor, inkColor]);
+    body: new MeshStandardMaterial({ color: CUBE_BODY, roughness: 0.76, metalness: 0 }),
+    ...Object.fromEntries(
+      Object.entries(STICKER_COLORS).map(([name, color]) => [
+        name,
+        new MeshStandardMaterial({ color, roughness: 0.76, metalness: 0 }),
+      ]),
+    ) as Record<StickerColor, MeshStandardMaterial>,
+  }), []);
 
   useEffect(() => () => {
-    materials.ink.dispose();
-    materials.contrast.dispose();
+    Object.values(materials).forEach((material) => material.dispose());
   }, [materials]);
 
   useEffect(() => {
@@ -166,7 +177,7 @@ function CubeScene({
             else cubieRefs.current.delete(cubelet.id);
           }}
         >
-          <mesh geometry={cubeletGeometry} material={materials.ink} />
+          <mesh geometry={cubeletGeometry} material={materials.body} />
           {stickersFor(cubelet).map((sticker, index) => (
             <mesh
               key={index}
@@ -205,12 +216,8 @@ function CubeFallback() {
 
 export function InteractiveRubiksCube({
   scrambleKey,
-  inkColor,
-  contrastColor,
 }: {
   scrambleKey: number;
-  inkColor: string;
-  contrastColor: string;
 }) {
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -235,8 +242,6 @@ export function InteractiveRubiksCube({
         <directionalLight position={[-4, -5, -3]} intensity={0.55} />
         <CubeScene
           scrambleKey={scrambleKey}
-          inkColor={inkColor}
-          contrastColor={contrastColor}
           reducedMotion={reducedMotion}
         />
       </Canvas>

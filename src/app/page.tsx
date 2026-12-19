@@ -317,8 +317,6 @@ export default function Home() {
                 <span className="cube-logo-stage">
                   <InteractiveRubiksCube
                     scrambleKey={scrambleKey}
-                    inkColor={isInverted ? "#10100e" : "#ffffe2"}
-                    contrastColor={isInverted ? "#ffffe2" : "#10100e"}
                   />
                 </span>
               </button>
