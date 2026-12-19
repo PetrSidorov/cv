@@ -109,11 +109,11 @@ const bulbPrompts = [
   "start again",
 ] as const;
 
-function HeroBulb() {
+function HeroBulb({ prompt }: { prompt: string }) {
   return (
     <svg
       className="hero-bulb"
-      viewBox="0 0 96 112"
+      viewBox="0 0 120 140"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.15"
@@ -122,8 +122,23 @@ function HeroBulb() {
       focusable={false}
       aria-hidden="true"
     >
-      <path d="M48 5C26 5 9 22 9 43c0 14 8 24 16 33 5 5 7 8 7 14h32c0-6 2-9 7-14 8-9 16-19 16-33C87 22 70 5 48 5Z" />
-      <path d="M36 95h24M38 101h20M41 107h14" />
+      <defs>
+        <path id="bulb-prompt-curve" d="M20 59Q60 47 100 59" />
+      </defs>
+
+      <g strokeWidth="1.35">
+        <path d="M60 2v8M31 14l-6-6M89 14l6-6M13 37l-7-3M107 37l7-3M10 58H2M110 58h8" />
+      </g>
+
+      <path d="M60 14C38 14 21 31 21 52c0 15 8 26 17 36 5 6 8 11 8 17v1h28v-1c0-6 3-11 8-17 9-10 17-21 17-36C99 31 82 14 60 14Z" />
+      <path d="M46 106h28c4 0 6 3 5 6 2 3 2 6-1 8 2 3 1 6-2 9-4 5-10 8-16 8s-12-3-16-8c-3-3-4-6-2-9-3-2-3-5-1-8-1-3 1-6 5-6Z" />
+      <path d="M42 112h36M41 120h38M43 128h34" />
+
+      <text className="bulb-prompt" stroke="none">
+        <textPath href="#bulb-prompt-curve" startOffset="50%" textAnchor="middle">
+          {prompt.toUpperCase()}
+        </textPath>
+      </text>
     </svg>
   );
 }
@@ -338,8 +353,7 @@ export default function Home() {
                 onClick={goForward}
               >
                 <span key={currentBulbPrompt} className="bulb-stage">
-                  <HeroBulb />
-                  <span className="bulb-prompt" aria-hidden="true">{currentBulbPrompt}</span>
+                  <HeroBulb prompt={currentBulbPrompt} />
                 </span>
               </button>
             </span>
