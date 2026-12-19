@@ -119,7 +119,7 @@ function PSLogo() {
       </g>
       <path
         className="ps-logo-seams"
-        d="m18 36 42 24 42-24M60 60v48"
+        d="m18 36 42 24 42-24M60 60v2M60 86v22"
         stroke="var(--canvas)"
         strokeWidth="1.5"
         strokeLinejoin="round"
