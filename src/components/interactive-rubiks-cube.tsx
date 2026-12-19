@@ -138,8 +138,8 @@ function CubeScene({
 
       activeTween = gsap.to(pivot.rotation, {
         [move.axis]: move.direction * Math.PI / 2,
-        duration: reducedMotion ? 0 : 0.12,
-        ease: "power2.inOut",
+        duration: reducedMotion ? 0 : 0.18,
+        ease: "power3.inOut",
         onComplete: () => {
           if (cancelled) return;
 
