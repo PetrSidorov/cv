@@ -120,7 +120,7 @@ a { color: inherit; text-decoration: none; }
 
 .cube-logo-trigger:focus-visible::after { animation: none; opacity: .8; }
 .cube-logo-trigger:focus-visible { outline: 1px solid var(--line-mid); outline-offset: 5px; }
-.cube-logo-stage { position: relative; z-index: 1; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+.cube-logo-stage { position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; transform-style: preserve-3d; }
 .rubiks-cube {
   --cube-size: clamp(142px, 16vw, 196px);
   --cube-depth: clamp(71px, 8vw, 98px);
