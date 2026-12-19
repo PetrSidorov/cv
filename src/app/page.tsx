@@ -257,8 +257,10 @@ export default function Home() {
     }
 
     const content = chapterContentRef.current;
+    if (!content) return;
+    if (window.matchMedia("(max-width: 767px)").matches) content.scrollTop = 0;
     const title = content?.querySelector<HTMLElement>(".chapter-title");
-    if (!content || !title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const supportingContent = content.querySelectorAll<HTMLElement>(
       ".chapter-lead, .role-context, .chapter-achievements li, .intro-facts, .chapter-links, .role-bottom, .expertise-grid, .education-line, .language-line, .contact-links a",
