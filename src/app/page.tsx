@@ -428,12 +428,19 @@ export default function Home() {
         <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
           <span aria-hidden="true">←</span> Back
         </button>
-        <div className="chapter-progress" aria-label={`Section ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
-          <div className="progress-track" aria-hidden="true">
+        <div className="chapter-progress" role="group" aria-label="Jump to section">
+          <div className="progress-track">
             {chapterNames.map((name, index) => (
-              <span className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"} key={name} />
+              <button
+                className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"}
+                key={name}
+                type="button"
+                aria-label={`Go to section ${index + 1}: ${name}`}
+                aria-current={index === chapterIndex ? "step" : undefined}
+                onClick={() => moveToChapter(index)}
+              />
             ))}
-            <span className="progress-marker" style={{ left: `${((chapterIndex + 0.5) / chapterNames.length) * 100}%` }} />
+            <span className="progress-marker" aria-hidden="true" style={{ left: `${((chapterIndex + 0.5) / chapterNames.length) * 100}%` }} />
           </div>
           {/* <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span> */}
         </div>
