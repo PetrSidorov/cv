@@ -122,6 +122,8 @@ function CubeScene({
 
     let cancelled = false;
     let activeTween: gsap.core.Tween | undefined;
+    let activePivot: Group | undefined;
+    let activeCubies: Group[] = [];
     const scramble = makeScramble();
 
     const doMove = (index: number) => {
@@ -135,6 +137,8 @@ function CubeScene({
 
       root.add(pivot);
       selected.forEach((cubie) => pivot.attach(cubie));
+      activePivot = pivot;
+      activeCubies = selected;
 
       activeTween = gsap.to(pivot.rotation, {
         [move.axis]: move.direction * Math.PI / 2,
@@ -153,6 +157,8 @@ function CubeScene({
             cubie.quaternion.normalize();
           });
           root.remove(pivot);
+          activePivot = undefined;
+          activeCubies = [];
           doMove(index + 1);
         },
       });
@@ -163,6 +169,20 @@ function CubeScene({
     return () => {
       cancelled = true;
       activeTween?.kill();
+
+      if (activePivot) {
+        activePivot.rotation.set(0, 0, 0);
+        activeCubies.forEach((cubie) => {
+          root.attach(cubie);
+          cubie.position.set(
+            Math.round(cubie.position.x / GRID_SPACING) * GRID_SPACING,
+            Math.round(cubie.position.y / GRID_SPACING) * GRID_SPACING,
+            Math.round(cubie.position.z / GRID_SPACING) * GRID_SPACING,
+          );
+          cubie.quaternion.normalize();
+        });
+        root.remove(activePivot);
+      }
     };
   }, [reducedMotion, scrambleKey]);
 
