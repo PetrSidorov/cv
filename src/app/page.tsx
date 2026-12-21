@@ -324,11 +324,20 @@ export default function Home() {
               </button>
               {chapterIndex === 0 && (
                 <span className="cube-click-cue" aria-hidden="true">
-                  <svg viewBox="0 0 64 72" fill="none">
-                    <path className="cube-click-arrow-depth" d="M28 69V34L19 43C14.6 47.4 7.4 47.4 3 43C-1.4 38.6-1.4 31.4 3 27L25 5C28.9 1.1 35.1 1.1 39 5L61 27C65.4 31.4 65.4 38.6 61 43C56.6 47.4 49.4 47.4 45 43L36 34V69H28Z" />
-                    <path className="cube-click-arrow" d="M26 67V31L17 40C12.6 44.4 5.4 44.4 1 40C-3.4 35.6-3.4 28.4 1 24L23 2C26.9-1.9 33.1-1.9 37 2L59 24C63.4 28.4 63.4 35.6 59 40C54.6 44.4 47.4 44.4 43 40L34 31V67H26Z" />
-                  </svg>
                   <span>Click me</span>
+                  <span className="cube-click-arrow3d" aria-hidden="true">
+                    {Array.from({ length: 7 }, (_, layer) => (
+                      <svg
+                        className="cube-click-arrow-layer"
+                        key={layer}
+                        style={{ transform: `translateZ(${(layer - 6) * 1.6}px)` }}
+                        viewBox="0 0 64 72"
+                        fill="none"
+                      >
+                        <path d="M26 67V31L17 40C12.6 44.4 5.4 44.4 1 40C-3.4 35.6-3.4 28.4 1 24L23 2C26.9-1.9 33.1-1.9 37 2L59 24C63.4 28.4 63.4 35.6 59 40C54.6 44.4 47.4 44.4 43 40L34 31V67H26Z" />
+                      </svg>
+                    ))}
+                  </span>
                 </span>
               )}
             </span>
