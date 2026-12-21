@@ -1,14 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const FormationCanvas = dynamic(
-  () => import("@/components/formation-canvas"),
-  { ssr: false },
-);
 
 const CV_URL =
   "https://docs.google.com/document/d/17WJqDpGHLVUhniuVABfYv54Kn4zcs9_hIxtMfcJ4e0g/export?format=pdf";
@@ -40,8 +33,8 @@ const experience = [
       "Worked across client products, from conversion-focused interfaces to internal tools used across a large network of websites.",
     achievements: [
       "Improved conversion by 5% through adaptive interfaces, dynamic forms, and Core Web Vitals work.",
-      "Built a React contact management tool used across 100+ websites and helped migrate legacy code gradually.",
-      "Started working directly with clients after four months and mentored three developers through reviews and planning.",
+      "Built a React contact management tool used across 100+ websites and led a gradual legacy code migration.",
+      "Started working directly with clients after four months to clarify needs and prioritize features; mentored three developers through reviews and planning.",
     ],
     stack: ["React", "TypeScript", "Core Web Vitals", "Client collaboration"],
   },
@@ -49,7 +42,7 @@ const experience = [
     company: "Navsy GPS Navigation Systems",
     period: "JAN 2021 — JUL 2022",
     role: "Frontend Developer",
-    context: "GPS navigation platform · partners included Mercedes-Benz and BMW",
+    context: "50% market share in a 5M+ city · partners included Mercedes-Benz and BMW",
     intro:
       "Built operational interfaces for navigation and vehicle tracking, where clear information and reliable geospatial behavior mattered.",
     achievements: [
@@ -80,291 +73,292 @@ const expertise = [
   },
   {
     name: "Application systems",
-    items: ["Node.js", "NestJS", "tRPC", "REST APIs", "WebSockets", "SSR / SSG / ISR", "Auth flows", "Legacy migration"],
+    items: ["Node.js", "NestJS", "tRPC", "REST APIs", "WebSockets", "SSR / SSG / ISR", "Caching"],
   },
   {
     name: "Data & state",
-    items: ["PostgreSQL", "Drizzle ORM", "Redis", "TanStack Query", "React Query", "Redux", "Zod", "next-intl"],
+    items: ["PostgreSQL", "Drizzle ORM", "Redis", "TanStack Query", "Redux", "Zod", "next-intl"],
+  },
+  {
+    name: "Architecture & security",
+    items: ["Legacy migration", "Auth / refresh flows", "CORS", "CSP", "Client–server architecture"],
   },
   {
     name: "Quality & delivery",
-    items: ["Vitest", "React Testing Library", "Cypress", "Playwright", "Core Web Vitals", "Docker", "GitHub Actions", "Sentry", "AWS"],
+    items: ["Vitest", "React Testing Library", "Cypress", "Playwright", "Core Web Vitals", "Git", "GitHub Actions", "Docker", "Webpack", "Vite", "Babel", "AWS", "Sentry", "Husky"],
   },
 ];
 
+const chapterNames = [
+  "Introduction",
+  "Easy Connect",
+  "Lincoln Labs",
+  "Navsy GPS",
+  "Freelance",
+  "Technical expertise",
+  "Contact",
+];
+
 export default function Home() {
-  const experienceRef = useRef<HTMLElement>(null);
-  const expertiseRef = useRef<HTMLElement>(null);
-  const contactRef = useRef<HTMLElement>(null);
-  const morph = useRef({ value: 0 });
+  const inversionTriggerRef = useRef<HTMLButtonElement>(null);
+  const inversionOrbRef = useRef<HTMLDivElement>(null);
+  const inversionRippleRef = useRef<SVGCircleElement>(null);
+  const chapterContentRef = useRef<HTMLDivElement>(null);
+  const chapterIndexRef = useRef(0);
+  const isInvertedRef = useRef(false);
+  const isAnimatingRef = useRef(false);
+  const [chapterIndex, setChapterIndex] = useState(0);
+  const [isInverted, setIsInverted] = useState(false);
 
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+  const moveToChapter = (targetIndex: number) => {
+    const trigger = inversionTriggerRef.current;
+    const orb = inversionOrbRef.current;
+    const ripple = inversionRippleRef.current;
+    const rippleSvg = ripple?.ownerSVGElement;
 
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const sections = [
-        { element: experienceRef.current, state: 1 },
-        { element: expertiseRef.current, state: 2 },
-        { element: contactRef.current, state: 3 },
-      ];
+    if (
+      !trigger ||
+      !orb ||
+      !ripple ||
+      !rippleSvg ||
+      isAnimatingRef.current ||
+      targetIndex === chapterIndexRef.current
+    ) return;
 
-      sections.forEach(({ element, state }) => {
-        if (!element) return;
-        gsap.to(morph.current, {
-          value: state,
-          ease: "none",
-          scrollTrigger: {
-            trigger: element,
-            start: "top bottom",
-            end: "top top",
-            scrub: 1.15,
-          },
-        });
+    isAnimatingRef.current = true;
+    const nextInverted = targetIndex % 2 === 1;
+    const expand = nextInverted !== isInvertedRef.current;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.95;
+    const bounds = trigger.getBoundingClientRect();
+    const originX = bounds.left + bounds.width / 2;
+    const originY = bounds.top + bounds.height / 2;
+    const initialClip = `circle(8px at ${originX}px ${originY}px)`;
+    const expandedRadius = Math.hypot(window.innerWidth, window.innerHeight) + 2;
+    const nextClip = expand
+      ? `circle(${expandedRadius}px at ${originX}px ${originY}px)`
+      : initialClip;
+    const nextRadius = expand ? expandedRadius : 8;
+
+    if (expand) {
+      gsap.set(orb, { display: "block", clipPath: initialClip });
+      gsap.set(ripple, { attr: { cx: originX, cy: originY, r: 8 } });
+      gsap.set(rippleSvg, { visibility: "visible" });
+    }
+
+    const swapChapter = () => {
+      const content = chapterContentRef.current;
+      const update = () => {
+        chapterIndexRef.current = targetIndex;
+        isInvertedRef.current = nextInverted;
+        setChapterIndex(targetIndex);
+        setIsInverted(nextInverted);
+      };
+
+      if (!content || duration === 0) {
+        update();
+        return;
+      }
+
+      gsap.to(content, {
+        autoAlpha: 0,
+        y: 8,
+        duration: 0.16,
+        onComplete: () => {
+          update();
+          gsap.fromTo(
+            content,
+            { autoAlpha: 0, y: -8 },
+            { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" },
+          );
+        },
       });
-    });
-
-    return () => {
-      media.revert();
     };
-  }, []);
+
+    gsap.timeline({
+      onComplete: () => {
+        if (!expand) {
+          gsap.set(orb, { display: "none" });
+          gsap.set(rippleSvg, { visibility: "hidden" });
+        }
+        isAnimatingRef.current = false;
+      },
+    })
+      .to(orb, { clipPath: nextClip, duration, ease: "power3.inOut" }, 0)
+      .to(ripple, { attr: { r: nextRadius }, duration, ease: "power3.inOut" }, 0)
+      .call(swapChapter, [], duration * 0.48);
+  };
+
+  const goForward = () => {
+    moveToChapter((chapterIndexRef.current + 1) % chapterNames.length);
+  };
+
+  const goBack = () => {
+    if (chapterIndexRef.current > 0) {
+      moveToChapter(chapterIndexRef.current - 1);
+    }
+  };
+
+  const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
+  const currentRole = chapterIndex > 0 && chapterIndex < 5
+    ? experience[chapterIndex - 1]
+    : null;
 
   return (
-    <main className="relative min-h-screen overflow-clip bg-[#0a0a0a] text-[#f4f4f4]">
-      <div className="formation-shell" aria-hidden="true">
-        <FormationCanvas morph={morph} />
-        <div className="formation-grain" />
-      </div>
+    <main className="cv-shell">
+      <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
+      <svg className="inversion-ripple" aria-hidden="true" focusable="false">
+        <circle ref={inversionRippleRef} cx="0" cy="0" r="0" />
+      </svg>
 
-      <header className="site-header relative z-10 mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 py-6 md:px-12 lg:px-[7.2vw]">
-        <a className="brand-mark" href="#top" aria-label="Peter Sidorov, home">
+      <header className="site-header">
+        <a className="brand-mark" href="#top" aria-label="Peter Sidorov, start of CV">
           PS<span>.</span>
         </a>
-        <nav className="header-nav hidden items-center gap-9 sm:flex" aria-label="Main navigation">
-          <a href="#experience">Experience</a>
-          <a href="#expertise">Expertise</a>
-          <a href="#contact">Contact</a>
-        </nav>
+        <p className="header-note">INTERACTIVE CV · 2026</p>
         <a className="header-cv" href={CV_URL} target="_blank" rel="noreferrer">
-          CV <span aria-hidden="true">↗</span>
+          Download CV <span aria-hidden="true">↗</span>
         </a>
       </header>
 
-      <section
-        id="top"
-        className="hero relative z-[1] mx-auto flex min-h-[calc(100svh-84px)] w-full max-w-[1600px] flex-col justify-center px-6 pb-20 pt-12 md:px-12 lg:px-[7.2vw]"
-        aria-labelledby="hero-title"
-      >
-        <div className="hero-copy max-w-[760px]">
-          <p className="eyebrow mb-8 flex items-center gap-3">
-            <span className="eyebrow-index">01</span>
-            <span>Independent software engineer</span>
-          </p>
-          <h1 id="hero-title" className="hero-title">
-            Hello there<span className="hero-period">.</span>
+      <section className="screen-layout" id="top" aria-label="Interactive résumé">
+        <div className="hero-anchor">
+          <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p>
+          <h1 id="hero-title" className="hero-title" aria-label="Hi!">
+            Hi
+            <span className="hero-mark">
+              <span className="hero-period" aria-hidden="true">!</span>
+              <button
+                ref={inversionTriggerRef}
+                className="hero-dot-trigger"
+                type="button"
+                aria-label={chapterIndex === chapterNames.length - 1
+                  ? "Click the dot to restart from the introduction"
+                  : `Click the dot to continue to ${nextChapter}`}
+                aria-describedby="dot-instruction"
+                onClick={goForward}
+              />
+            </span>
           </h1>
-          <div className="hero-byline mt-9">
-            <p className="hero-name">Peter Sidorov</p>
-            <p className="hero-role">Frontend / Fullstack Developer</p>
-          </div>
-          <p className="hero-summary mt-8 max-w-[520px]">
-            Six years building thoughtful interfaces and the systems behind them.
-            From GPS products to an AI-powered support platform built from the ground up.
-          </p>
-          <div className="hero-actions mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a className="text-link" href={CV_URL} target="_blank" rel="noreferrer">
-              <span>Download CV</span><span aria-hidden="true">↗</span>
-            </a>
-            <a className="text-link text-link-muted" href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">
-              <span>GitHub</span><span aria-hidden="true">↗</span>
-            </a>
-            <a className="text-link text-link-muted" href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer">
-              <span>LinkedIn</span><span aria-hidden="true">↗</span>
-            </a>
+          <div className="next-cue" id="dot-instruction">
+            <span className="next-cue-index">{String((chapterIndex + 1) % chapterNames.length + 1).padStart(2, "0")} / 07</span>
+            <span className="next-cue-copy">
+              <strong>{chapterIndex === chapterNames.length - 1 ? "START AGAIN" : `NEXT · ${nextChapter.toUpperCase()}`}</strong>
+              <span>Click the dot to continue</span>
+            </span>
           </div>
         </div>
 
-        <div className="hero-meta relative z-10 mt-auto flex flex-wrap items-end justify-between gap-8 pt-16">
-          <div className="availability flex items-center gap-3">
-            <span className="availability-dot" />
-            <span>Available for opportunities</span>
+        <div ref={chapterContentRef} className="chapter-content" aria-live="polite" aria-atomic="true">
+          <div className="chapter-meta">
+            <span>CHAPTER {String(chapterIndex + 1).padStart(2, "0")} / 07</span>
+            <span>{chapterNames[chapterIndex].toUpperCase()}</span>
           </div>
-          <div className="hero-facts flex gap-10 sm:gap-14">
-            <div>
-              <span className="fact-value">06<span>+</span></span>
-              <span className="fact-label">Years in web development</span>
-            </div>
-            <div>
-              <span className="fact-value">100<span>+</span></span>
-              <span className="fact-label">Live websites improved</span>
-            </div>
-          </div>
-        </div>
 
-        <a className="scroll-cue" href="#experience" aria-label="Scroll to experience">
-          <span className="scroll-cue-line" />
-          <span>Scroll to explore</span>
-        </a>
+          {chapterIndex === 0 && (
+            <article className="chapter-panel intro-panel">
+              <p className="eyebrow">FRONTEND / FULLSTACK DEVELOPER</p>
+              <h2 className="chapter-title">Peter Sidorov</h2>
+              <p className="chapter-lead">
+                Six years building thoughtful interfaces and the systems behind them.
+                From GPS products to an AI-powered support platform built from the ground up.
+              </p>
+              <div className="intro-facts">
+                <span><strong>06+</strong> YEARS OF EXPERIENCE</span>
+                <span><i className="availability-dot" /> AVAILABLE FOR OPPORTUNITIES</span>
+              </div>
+              <div className="chapter-links">
+                <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+                <a href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
+              </div>
+            </article>
+          )}
+
+          {currentRole && (
+            <article className="chapter-panel experience-panel">
+              <div className="role-head">
+                <div>
+                  <p className="eyebrow">{currentRole.role}</p>
+                  <h2 className="chapter-title">{currentRole.company}</h2>
+                </div>
+                <span className="role-period">{currentRole.period}</span>
+              </div>
+              <p className="role-context">{currentRole.context}</p>
+              <p className="chapter-lead role-intro">{currentRole.intro}</p>
+              <ul className="chapter-achievements">
+                {currentRole.achievements.map((achievement) => (
+                  <li key={achievement}>{achievement}</li>
+                ))}
+              </ul>
+              <div className="role-bottom">
+                <div className="skill-chips" aria-label={`${currentRole.company} technologies and skills`}>
+                  {currentRole.stack.map((technology) => <span key={technology}>{technology}</span>)}
+                </div>
+                {currentRole.href && (
+                  <a className="chapter-action" href={currentRole.href} target="_blank" rel="noreferrer">
+                    <span>{currentRole.linkLabel}</span><span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          )}
+
+          {chapterIndex === 5 && (
+            <article className="chapter-panel expertise-panel">
+              <div className="chapter-heading">
+                <p className="eyebrow">TECHNICAL EXPERTISE</p>
+                <h2 className="chapter-title">Tools for the whole system.</h2>
+              </div>
+              <div className="expertise-grid">
+                {expertise.map((group, index) => (
+                  <section className="expertise-group" key={group.name}>
+                    <h3><span>0{index + 1}</span>{group.name}</h3>
+                    <ul>
+                      {group.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              <div className="education-line">
+                <span>EDUCATION</span>
+                <p>Saint Petersburg State Marine Technical University<br /><small>Specialist Diploma · Automation and Control Systems · GPA 3.6 / 4.0</small></p>
+              </div>
+              <div className="language-line">
+                <span>LANGUAGES</span><p>Russian <small>Native</small><i /> English <small>B2</small></p>
+              </div>
+            </article>
+          )}
+
+          {chapterIndex === 6 && (
+            <article className="chapter-panel contact-panel">
+              <p className="eyebrow">A GOOD NEXT CHAPTER STARTS WITH A CONVERSATION</p>
+              <h2 className="chapter-title">Let&apos;s connect.</h2>
+              <p className="chapter-lead">
+                Open to frontend and fullstack roles where I can help build useful products and the systems behind them.
+              </p>
+              <div className="contact-links">
+                <a href="mailto:peter.sidorov.dev@gmail.com"><span>EMAIL</span><strong>peter.sidorov.dev@gmail.com</strong><b>↗</b></a>
+                <a href="tel:+995595189036"><span>PHONE</span><strong>+995 595 18 90 36</strong><b>↗</b></a>
+                <a href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer"><span>LINKEDIN</span><strong>petersidorovweb</strong><b>↗</b></a>
+                <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer"><span>GITHUB</span><strong>PetrSidorov</strong><b>↗</b></a>
+              </div>
+            </article>
+          )}
+        </div>
       </section>
 
-      <section
-        id="experience"
-        ref={experienceRef}
-        className="experience relative z-[1] mx-auto w-full max-w-[1600px] px-6 py-28 md:px-12 lg:px-[7.2vw]"
-        aria-labelledby="experience-title"
-      >
-        <div className="experience-layout grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div className="experience-intro max-w-[440px]">
-            <p className="eyebrow mb-8 flex items-center gap-3">
-              <span className="eyebrow-index">02</span>
-              <span>Professional experience</span>
-            </p>
-            <h2 id="experience-title" className="section-title">
-              Built from the <em>inside out.</em>
-            </h2>
-            <p className="experience-description mt-7">
-              I care about the full shape of a product: the interface people touch,
-              and the dependable systems that make it work.
-            </p>
-            <div className="experience-period mt-10">
-              <span>2020 — NOW</span>
-              <span>04 ROLES</span>
-            </div>
-          </div>
-
-          <div className="role-list">
-            {experience.map((role, index) => (
-              <article className="role-entry" key={role.company}>
-                <div className="role-heading flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-                  <h3>{role.company}</h3>
-                  <span className="role-type">{role.period}</span>
-                </div>
-                <div className="role-subhead mt-2 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-                  <p className="role-title">{role.role}</p>
-                  <span className="role-context">{role.context}</span>
-                </div>
-                <p className="role-summary mt-6 max-w-[640px]">{role.intro}</p>
-                <ul className="achievement-list mt-6">
-                  {role.achievements.map((achievement) => (
-                    <li key={achievement}>{achievement}</li>
-                  ))}
-                </ul>
-                <div className="role-footer mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-5">
-                  <div className="stack-line" aria-label={`${role.company} technologies and skills`}>
-                    {role.stack.map((technology) => <span key={technology}>{technology}</span>)}
-                  </div>
-                  {role.href && (
-                    <a className="text-link" href={role.href} target="_blank" rel="noreferrer">
-                      <span>{role.linkLabel}</span><span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </div>
-                {index < experience.length - 1 && <div className="role-divider" />}
-              </article>
+      <footer className="chapter-controls">
+        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0}>
+          <span aria-hidden="true">←</span> Back
+        </button>
+        <div className="chapter-progress" aria-label={`Chapter ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
+          <div className="progress-track" aria-hidden="true">
+            {chapterNames.map((name, index) => (
+              <span className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"} key={name} />
             ))}
           </div>
+          <span className="progress-label">{chapterNames[chapterIndex]} <b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
         </div>
-      </section>
-
-      <section
-        id="expertise"
-        ref={expertiseRef}
-        className="expertise-section relative z-[1] mx-auto w-full max-w-[1600px] px-6 py-28 md:px-12 lg:px-[7.2vw]"
-        aria-labelledby="expertise-title"
-      >
-        <div className="expertise-heading grid gap-8 border-b border-white/20 pb-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <p className="eyebrow flex items-start gap-3">
-            <span className="eyebrow-index">03</span>
-            <span>Technical expertise</span>
-          </p>
-          <div>
-            <h2 id="expertise-title" className="section-title expertise-title">
-              Tools for the <em>whole system.</em>
-            </h2>
-            <p className="experience-description mt-6 max-w-[580px]">
-              From interface architecture to data flow, quality, and delivery.
-              I choose the level of the stack that best solves the problem.
-            </p>
-          </div>
-        </div>
-
-        <div className="expertise-list">
-          {expertise.map((group, index) => (
-            <div className="expertise-row" key={group.name}>
-              <div className="expertise-label">
-                <span className="eyebrow-index">0{index + 1}</span>
-                <h3>{group.name}</h3>
-              </div>
-              <ul className="expertise-items" aria-label={group.name}>
-                {group.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="education-row">
-          <div className="expertise-label">
-            <span className="eyebrow-index">05</span>
-            <h3>Education</h3>
-          </div>
-          <div className="education-detail">
-            <p className="education-school">Saint Petersburg State Marine Technical University</p>
-            <p>Specialist Diploma · Automation and Control Systems · GPA 3.6 / 4.0</p>
-          </div>
-        </div>
-
-        <div className="language-row">
-          <span className="eyebrow-index">06 / LANGUAGES</span>
-          <p>Russian <span>Native</span><i /> English <span>B2</span></p>
-        </div>
-      </section>
-
-      <section
-        id="contact"
-        ref={contactRef}
-        className="contact-section relative z-[1] mx-auto flex min-h-[82svh] w-full max-w-[1600px] flex-col justify-between px-6 py-28 md:px-12 lg:px-[7.2vw]"
-        aria-labelledby="contact-title"
-      >
-        <div className="contact-content">
-          <p className="eyebrow mb-8 flex items-center gap-3">
-            <span className="eyebrow-index">04</span>
-            <span>Contact</span>
-          </p>
-          <h2 id="contact-title" className="contact-title">
-            Let&apos;s connect<span>.</span>
-          </h2>
-          <p className="experience-description mt-7 max-w-[490px]">
-            Open to frontend and fullstack roles where I can help build useful products and the systems behind them.
-          </p>
-        </div>
-
-        <div className="contact-bottom">
-          <div className="contact-links">
-            <a href="mailto:peter.sidorov.dev@gmail.com">
-              <span>Email</span><strong>peter.sidorov.dev@gmail.com</strong><span aria-hidden="true">↗</span>
-            </a>
-            <a href="tel:+995595189036">
-              <span>Phone</span><strong>+995 595 18 90 36</strong><span aria-hidden="true">↗</span>
-            </a>
-            <a href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer">
-              <span>LinkedIn</span><strong>petersidorovweb</strong><span aria-hidden="true">↗</span>
-            </a>
-            <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">
-              <span>GitHub</span><strong>PetrSidorov</strong><span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div className="contact-actions">
-            <span className="availability"><span className="availability-dot" /> Available for opportunities</span>
-            <a className="text-link" href={CV_URL} target="_blank" rel="noreferrer">
-              <span>Download CV</span><span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="site-footer relative z-[1] mx-auto flex w-full max-w-[1600px] justify-between px-6 py-6 md:px-12 lg:px-[7.2vw]">
-        <span>Peter Sidorov · Frontend / Fullstack Developer</span>
-        <span>© 2026 · GMT+4</span>
+        <p className="footer-note">PETER SIDOROV <span>·</span> INTERACTIVE CV</p>
       </footer>
     </main>
   );
