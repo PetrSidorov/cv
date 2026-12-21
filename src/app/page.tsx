@@ -303,7 +303,7 @@ export default function Home() {
         </a>
       </header>
 
-      <section className="screen-layout" id="top" aria-label="Interactive résumé">
+      <section className={`screen-layout${chapterIndex === 0 ? " is-introduction" : ""}`} id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
           {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
           <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
@@ -330,8 +330,15 @@ export default function Home() {
 
         <div ref={chapterContentRef} className="chapter-content" aria-live="polite" aria-atomic="true">
           <div className="chapter-meta">
-            <span>{String(chapterIndex + 1).padStart(2, "0")} / 07</span>
-            <span>{chapterNames[chapterIndex].toUpperCase()}</span>
+            {chapterIndex > 0 && (
+              <button className="chapter-meta-back" type="button" onClick={goBack} aria-label={`Back from ${chapterNames[chapterIndex]}`}>
+                <span aria-hidden="true">←</span> Back
+              </button>
+            )}
+            <div className="chapter-meta-center">
+              <span>{String(chapterIndex + 1).padStart(2, "0")} / 07</span>
+              <span>{chapterNames[chapterIndex].toUpperCase()}</span>
+            </div>
           </div>
 
           {chapterIndex === 0 && (
