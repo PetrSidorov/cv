@@ -295,7 +295,7 @@ export default function Home() {
       </svg>
 
       <header className="site-header">
-        <a className="brand-mark" href="#top" aria-label="Peter Sidorov, start of CV">
+        <a className="brand-mark" aria-label="Peter Sidorov, start of CV">
           PS<span>.</span>
         </a>
         <a className="header-cv" href={CV_URL} target="_blank" rel="noreferrer">
@@ -305,6 +305,10 @@ export default function Home() {
 
       <section className="screen-layout" id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
+          <button className="back-button top" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
+            <span aria-hidden="true">←</span> Back
+          </button>
+
           {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
           <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
             <span className="cube-logo-frame">
@@ -425,7 +429,7 @@ export default function Home() {
       </section>
 
       <footer className="chapter-controls">
-        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
+        <button className="back-button bottom" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
           <span aria-hidden="true">←</span> Back
         </button>
         <div className="chapter-progress" role="group" aria-label="Jump to section">

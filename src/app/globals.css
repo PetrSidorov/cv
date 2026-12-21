@@ -261,10 +261,23 @@ a { color: inherit; text-decoration: none; }
   .header-note { font-size: 8px; }
   .header-cv { padding: 9px 11px; font-size: 13px; }
   .screen-layout { position: relative; display: block; min-height: 0; padding: clamp(14px, 3vh, 24px) clamp(18px, 4.6vw, 34px) 12px; }
-  .hero-anchor { position: absolute; z-index: 22; top: 0; right: clamp(48px, 18vw, 134px); display: block; width: clamp(50px, 9vw, 70px); height: clamp(54px, 10vw, 76px); }
+  .hero-anchor {
+    display: flex; 
+    justify-content: space-between;
+  }
+  .back-button.bottom {
+    display: none;
+  }
+  /* .hero-anchor { position: absolute; z-index: 22; top: 0; right: clamp(48px, 18vw, 134px); display: block; width: clamp(50px, 9vw, 70px); height: clamp(54px, 10vw, 76px); } */
   .hero-overline { display: none; }
-  .hero-title { display: flex; width: 100%; height: 100%; font-size: 0; line-height: 0; }
-  .cube-logo-frame { width: 100%; height: 100%; }
+  /* .hero-title { display: flex; width: 100%; height: 100%; font-size: 0; line-height: 0; } */
+  .hero-title { display: flex; width: fit-content; height: 100%; font-size: 0; line-height: 0; }
+  .cube-logo-frame {
+    width: fit-content;
+    margin-left: auto;
+    /* width: 100%; */
+    height: 100%;
+  }
   .cube-logo-stage { --cube-scale: 1.6; }
   .rubiks-cube-canvas-shell { width: 100px; height: 100px; pointer-events: none; }
   .rubiks-cube-fallback { --cube-size: clamp(18px, 2.7vw, 22px); --cube-depth: clamp(9px, 1.35vw, 11px); }
@@ -322,7 +335,7 @@ a { color: inherit; text-decoration: none; }
   .site-header { min-height: 58px; padding-inline: 16px; }
   .header-note { display: none; }
   .screen-layout { padding-inline: 16px; }
-  .hero-anchor { right: 48px; width: 50px; height: 54px; }
+  /* .hero-anchor { right: 48px; width: 50px; height: 54px; } */
   .cube-logo-frame { width: 100%; height: 100%; }
   .cube-logo-stage { --cube-scale: 1.4; }
   .rubiks-cube-canvas-shell { width: 86px; height: 86px; }
@@ -346,7 +359,7 @@ a { color: inherit; text-decoration: none; }
   .education-line, .language-line { margin-top: 8px; padding-top: 8px; }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  .hero-anchor { height: 54px; }
+  /* .hero-anchor { height: 54px; } */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
