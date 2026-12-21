@@ -324,20 +324,22 @@ export default function Home() {
               </button>
               {chapterIndex === 0 && (
                 <span className="cube-click-cue" aria-hidden="true">
-                  <span className="cue-click">Click</span>
-                  <span className="cue-tap">Tap</span>
-                  <span className="cube-click-arrow3d" aria-hidden="true">
-                    {Array.from({ length: 7 }, (_, layer) => (
-                      <svg
-                        className="cube-click-arrow-layer"
-                        key={layer}
-                        style={{ transform: `translateZ(${(layer - 6) * 1.6}px)` }}
-                        viewBox="0 0 64 72"
-                        fill="none"
-                      >
-                        <path d="M26 67V35H7L32 5L57 35H38V67H26Z" />
-                      </svg>
-                    ))}
+                  <span className="cube-click-arrow-scene">
+                    <span className="cube-click-arrow3d" aria-hidden="true">
+                      {Array.from({ length: 7 }, (_, layer) => (
+                        <svg
+                          className="cube-click-arrow-layer"
+                          key={layer}
+                          style={{ transform: `translateZ(${(layer - 6) * 1.6}px)` }}
+                          viewBox="0 0 64 72"
+                          fill="none"
+                        >
+                          <path d="M26 67V35H7L32 5L57 35H38V67H26Z" />
+                        </svg>
+                      ))}
+                    </span>
+                    <span className="cue-label cue-click">CLICK</span>
+                    <span className="cue-label cue-tap">TAP</span>
                   </span>
                 </span>
               )}
