@@ -123,31 +123,43 @@ a { color: inherit; text-decoration: none; }
 .cube-click-cue {
   position: absolute;
   z-index: 4;
-  top: -20px;
-  left: -68px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--soft);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: .045em;
-  line-height: 1;
+  top: -30px;
+  left: -52px;
   pointer-events: none;
-  text-shadow: 0 1px 8px var(--canvas);
-  white-space: nowrap;
+}
+.cube-click-arrow-scene {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 96px;
+  transform-style: preserve-3d;
+  animation: arrow-float 2.8s ease-in-out infinite;
 }
 .cube-click-arrow3d {
   position: relative;
   display: block;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 58px;
+  width: 64px;
+  height: 76px;
+  margin: 10px 16px;
   transform: rotateZ(135deg) rotateX(18deg) rotateY(-24deg);
   transform-style: preserve-3d;
-  animation: arrow-float 2.8s ease-in-out infinite;
 }
 @keyframes arrow-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.cue-label {
+  position: absolute;
+  z-index: 2;
+  top: 39%;
+  left: 59%;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  line-height: 1;
+  text-shadow: 0 1px 5px var(--canvas);
+  white-space: nowrap;
+}
 .cue-tap { display: none; }
 .cube-click-arrow-layer {
   position: absolute;
@@ -160,7 +172,6 @@ a { color: inherit; text-decoration: none; }
 }
 .cube-click-arrow-layer path { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.6; }
 .cube-click-arrow-layer:last-child { color: var(--ink); }
-.cube-click-cue > span:first-child { padding: 3px 0 4px; border-bottom: 1px solid var(--line-mid); }
 .cube-logo-stage { --cube-scale: 2.12; position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; transform-style: preserve-3d; }
 .rubiks-cube-canvas-shell { width: min(100%, 350px); height: min(100%, 350px); transform: scale(var(--cube-scale)); }
 .rubiks-cube-canvas-shell canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -303,8 +314,10 @@ a { color: inherit; text-decoration: none; }
   .hero-overline { display: none; }
   .hero-title { display: flex; width: 100%; height: 100%; font-size: 0; line-height: 0; }
   .cube-logo-frame { width: 100%; height: 100%; }
-  .cube-click-cue { top: -14px; left: -66px; gap: 0; font-size: 10px; }
-  .cube-click-arrow3d { flex-basis: 38px; width: 38px; height: 46px; transform: rotateZ(135deg) rotateX(14deg) rotateY(-20deg); }
+  .cube-click-cue { top: -20px; left: -60px; }
+  .cube-click-arrow-scene { width: 78px; height: 78px; }
+  .cube-click-arrow3d { width: 48px; height: 56px; margin: 8px 15px; transform: rotateZ(135deg) rotateX(14deg) rotateY(-20deg); }
+  .cue-label { top: 39%; left: 59%; font-size: 8px; }
   .cue-click { display: none; }
   .cue-tap { display: inline; }
   .cube-click-arrow-layer path { stroke-width: 4.2; }
