@@ -322,27 +322,6 @@ export default function Home() {
                   />
                 </span>
               </button>
-              {chapterIndex === 0 && (
-                <span className="cube-click-cue" aria-hidden="true">
-                  <span className="cube-click-arrow-scene">
-                    <span className="cube-click-arrow3d" aria-hidden="true">
-                      {Array.from({ length: 7 }, (_, layer) => (
-                        <svg
-                          className="cube-click-arrow-layer"
-                          key={layer}
-                          style={{ transform: `translateZ(${(layer - 6) * 1.6}px)` }}
-                          viewBox="0 0 64 72"
-                          fill="none"
-                        >
-                          <path d="M23 67V35H7L32 5L57 35H41V67H23Z" />
-                        </svg>
-                      ))}
-                    </span>
-                    <span className="cue-label cue-click">CLICK</span>
-                    <span className="cue-label cue-tap">TAP</span>
-                  </span>
-                </span>
-              )}
             </span>
           </h1>
         </div>
