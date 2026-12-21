@@ -322,6 +322,15 @@ export default function Home() {
                   />
                 </span>
               </button>
+              {chapterIndex === 0 && (
+                <span className="cube-click-cue" aria-hidden="true">
+                  <svg viewBox="0 0 64 54" fill="none">
+                    <path className="cube-click-arrow-depth" d="M58 48C46 42 39 32 31 23C25 16 18 11 7 8M7 8L9 20M7 8L19 6" />
+                    <path className="cube-click-arrow" d="M56 46C44 40 37 30 29 21C23 14 16 9 5 6M5 6L7 18M5 6L17 4" />
+                  </svg>
+                  <span>Click me</span>
+                </span>
+              )}
             </span>
           </h1>
         </div>
