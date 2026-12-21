@@ -1,7 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gsap } from "gsap";
+
+const InteractiveRubiksCube = dynamic(
+  () => import("@/components/interactive-rubiks-cube").then((module) => module.InteractiveRubiksCube),
+  { ssr: false, loading: () => null },
+);
 
 const CV_URL =
   "https://docs.google.com/document/d/17WJqDpGHLVUhniuVABfYv54Kn4zcs9_hIxtMfcJ4e0g/export?format=pdf";
@@ -100,14 +106,18 @@ const chapterNames = [
 ];
 
 export default function Home() {
+  const shellRef = useRef<HTMLElement>(null);
   const inversionTriggerRef = useRef<HTMLButtonElement>(null);
   const inversionOrbRef = useRef<HTMLDivElement>(null);
   const inversionRippleRef = useRef<SVGCircleElement>(null);
   const chapterContentRef = useRef<HTMLDivElement>(null);
   const chapterIndexRef = useRef(0);
+  const moveToChapterRef = useRef<(targetIndex: number) => void>(() => { });
   const isInvertedRef = useRef(false);
   const isAnimatingRef = useRef(false);
+  const hasEnteredRef = useRef(false);
   const [chapterIndex, setChapterIndex] = useState(0);
+  const [scrambleKey, setScrambleKey] = useState(0);
   const [isInverted, setIsInverted] = useState(false);
 
   const moveToChapter = (targetIndex: number) => {
@@ -126,9 +136,11 @@ export default function Home() {
     ) return;
 
     isAnimatingRef.current = true;
+    setScrambleKey((current) => current + 1);
     const nextInverted = targetIndex % 2 === 1;
     const expand = nextInverted !== isInvertedRef.current;
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.95;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduceMotion ? 0 : targetIndex === 5 ? 1.02 : targetIndex === 6 ? 0.98 : 0.9;
     const bounds = trigger.getBoundingClientRect();
     const originX = bounds.left + bounds.width / 2;
     const originY = bounds.top + bounds.height / 2;
@@ -149,9 +161,7 @@ export default function Home() {
       const content = chapterContentRef.current;
       const update = () => {
         chapterIndexRef.current = targetIndex;
-        isInvertedRef.current = nextInverted;
         setChapterIndex(targetIndex);
-        setIsInverted(nextInverted);
       };
 
       if (!content || duration === 0) {
@@ -159,16 +169,30 @@ export default function Home() {
         return;
       }
 
+      gsap.set(content, { transformPerspective: 1200, transformOrigin: "50% 50%" });
       gsap.to(content, {
         autoAlpha: 0,
-        y: 8,
-        duration: 0.16,
+        scale: 0.965,
+        z: -70,
+        y: 12,
+        filter: "blur(3px)",
+        duration: 0.2,
+        ease: "power2.in",
         onComplete: () => {
           update();
           gsap.fromTo(
             content,
-            { autoAlpha: 0, y: -8 },
-            { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" },
+            { autoAlpha: 0, scale: 0.96, z: -110, y: 8, filter: "blur(5px)" },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              z: 0,
+              y: 0,
+              filter: "blur(0px)",
+              duration: 0.42,
+              ease: "power3.out",
+              clearProps: "filter,transform",
+            },
           );
         },
       });
@@ -176,17 +200,20 @@ export default function Home() {
 
     gsap.timeline({
       onComplete: () => {
-        if (!expand) {
-          gsap.set(orb, { display: "none" });
-          gsap.set(rippleSvg, { visibility: "hidden" });
-        }
+        shellRef.current?.classList.toggle("theme-light", nextInverted);
+        isInvertedRef.current = nextInverted;
+        setIsInverted(nextInverted);
+        gsap.set(orb, { display: "none" });
+        gsap.set(rippleSvg, { visibility: "hidden" });
         isAnimatingRef.current = false;
       },
     })
       .to(orb, { clipPath: nextClip, duration, ease: "power3.inOut" }, 0)
       .to(ripple, { attr: { r: nextRadius }, duration, ease: "power3.inOut" }, 0)
-      .call(swapChapter, [], duration * 0.48);
+      .call(swapChapter, [], duration * 0.3);
   };
+
+  moveToChapterRef.current = moveToChapter;
 
   const goForward = () => {
     moveToChapter((chapterIndexRef.current + 1) % chapterNames.length);
@@ -198,13 +225,66 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.isContentEditable || target?.closest("input, textarea, select, [contenteditable='true']")) return;
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveToChapterRef.current((chapterIndexRef.current + 1) % chapterNames.length);
+      } else if (event.key === "ArrowLeft") {
+        if (chapterIndexRef.current > 0) {
+          event.preventDefault();
+          moveToChapterRef.current(chapterIndexRef.current - 1);
+        }
+      } else if (event.code === "Space" && !target?.closest("button, a")) {
+        event.preventDefault();
+        moveToChapterRef.current((chapterIndexRef.current + 1) % chapterNames.length);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!hasEnteredRef.current) {
+      hasEnteredRef.current = true;
+      return;
+    }
+
+    const content = chapterContentRef.current;
+    const title = content?.querySelector<HTMLElement>(".chapter-title");
+    if (!content || !title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const supportingContent = content.querySelectorAll<HTMLElement>(
+      ".chapter-lead, .role-context, .chapter-achievements li, .intro-facts, .chapter-links, .role-bottom, .expertise-grid, .education-line, .language-line, .contact-links a",
+    );
+
+    gsap.fromTo(
+      title,
+      { autoAlpha: 0, y: 16 },
+      { autoAlpha: 1, y: 0, duration: 0.36, delay: 0.04, ease: "power3.out", clearProps: "transform,opacity,visibility" },
+    );
+    if (supportingContent.length) {
+      gsap.fromTo(
+        supportingContent,
+        { autoAlpha: 0, y: 9 },
+        { autoAlpha: 1, y: 0, duration: 0.32, delay: 0.13, stagger: 0.045, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+      );
+    }
+  }, [chapterIndex]);
+
   const nextChapter = chapterNames[(chapterIndex + 1) % chapterNames.length];
   const currentRole = chapterIndex > 0 && chapterIndex < 5
     ? experience[chapterIndex - 1]
     : null;
 
   return (
-    <main className="cv-shell">
+    <main ref={shellRef} className={`cv-shell${isInverted ? " theme-light" : ""}`}>
       <div ref={inversionOrbRef} className="inversion-orb" aria-hidden="true" />
       <svg className="inversion-ripple" aria-hidden="true" focusable="false">
         <circle ref={inversionRippleRef} cx="0" cy="0" r="0" />
@@ -214,7 +294,6 @@ export default function Home() {
         <a className="brand-mark" href="#top" aria-label="Peter Sidorov, start of CV">
           PS<span>.</span>
         </a>
-        <p className="header-note">INTERACTIVE CV · 2026</p>
         <a className="header-cv" href={CV_URL} target="_blank" rel="noreferrer">
           Download CV <span aria-hidden="true">↗</span>
         </a>
@@ -222,35 +301,32 @@ export default function Home() {
 
       <section className="screen-layout" id="top" aria-label="Interactive résumé">
         <div className="hero-anchor">
-          <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p>
-          <h1 id="hero-title" className="hero-title" aria-label="Hi!">
-            Hi
-            <span className="hero-mark">
-              <span className="hero-period" aria-hidden="true">!</span>
+          {/* <p className="hero-overline">PETER SIDOROV<br />FRONTEND / FULLSTACK</p> */}
+          <h1 id="hero-title" className="hero-title" aria-label="Peter Sidorov’s interactive CV">
+            <span className="cube-logo-frame">
               <button
                 ref={inversionTriggerRef}
-                className="hero-dot-trigger"
+                className="cube-logo-trigger"
                 type="button"
+                aria-keyshortcuts="ArrowRight Space"
                 aria-label={chapterIndex === chapterNames.length - 1
-                  ? "Click the dot to restart from the introduction"
-                  : `Click the dot to continue to ${nextChapter}`}
-                aria-describedby="dot-instruction"
+                  ? "Restart from the introduction"
+                  : `Next: ${nextChapter}`}
                 onClick={goForward}
-              />
+              >
+                <span className="cube-logo-stage">
+                  <InteractiveRubiksCube
+                    scrambleKey={scrambleKey}
+                  />
+                </span>
+              </button>
             </span>
           </h1>
-          <div className="next-cue" id="dot-instruction">
-            <span className="next-cue-index">{String((chapterIndex + 1) % chapterNames.length + 1).padStart(2, "0")} / 07</span>
-            <span className="next-cue-copy">
-              <strong>{chapterIndex === chapterNames.length - 1 ? "START AGAIN" : `NEXT · ${nextChapter.toUpperCase()}`}</strong>
-              <span>Click the dot to continue</span>
-            </span>
-          </div>
         </div>
 
         <div ref={chapterContentRef} className="chapter-content" aria-live="polite" aria-atomic="true">
           <div className="chapter-meta">
-            <span>CHAPTER {String(chapterIndex + 1).padStart(2, "0")} / 07</span>
+            <span>{String(chapterIndex + 1).padStart(2, "0")} / 07</span>
             <span>{chapterNames[chapterIndex].toUpperCase()}</span>
           </div>
 
@@ -263,8 +339,7 @@ export default function Home() {
                 From GPS products to an AI-powered support platform built from the ground up.
               </p>
               <div className="intro-facts">
-                <span><strong>06+</strong> YEARS OF EXPERIENCE</span>
-                <span><i className="availability-dot" /> AVAILABLE FOR OPPORTUNITIES</span>
+                <span><strong>6+</strong> YEARS OF EXPERIENCE</span>
               </div>
               <div className="chapter-links">
                 <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
@@ -330,14 +405,13 @@ export default function Home() {
 
           {chapterIndex === 6 && (
             <article className="chapter-panel contact-panel">
-              <p className="eyebrow">A GOOD NEXT CHAPTER STARTS WITH A CONVERSATION</p>
+              <p className="eyebrow">A GOOD NEXT STEP STARTS WITH A CONVERSATION</p>
               <h2 className="chapter-title">Let&apos;s connect.</h2>
               <p className="chapter-lead">
                 Open to frontend and fullstack roles where I can help build useful products and the systems behind them.
               </p>
               <div className="contact-links">
                 <a href="mailto:peter.sidorov.dev@gmail.com"><span>EMAIL</span><strong>peter.sidorov.dev@gmail.com</strong><b>↗</b></a>
-                <a href="tel:+995595189036"><span>PHONE</span><strong>+995 595 18 90 36</strong><b>↗</b></a>
                 <a href="https://www.linkedin.com/in/petersidorovweb/" target="_blank" rel="noreferrer"><span>LINKEDIN</span><strong>petersidorovweb</strong><b>↗</b></a>
                 <a href="https://github.com/PetrSidorov" target="_blank" rel="noreferrer"><span>GITHUB</span><strong>PetrSidorov</strong><b>↗</b></a>
               </div>
@@ -347,18 +421,19 @@ export default function Home() {
       </section>
 
       <footer className="chapter-controls">
-        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0}>
+        <button className="back-button" type="button" onClick={goBack} disabled={chapterIndex === 0} aria-keyshortcuts="ArrowLeft">
           <span aria-hidden="true">←</span> Back
         </button>
-        <div className="chapter-progress" aria-label={`Chapter ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
+        <div className="chapter-progress" aria-label={`Section ${chapterIndex + 1} of ${chapterNames.length}: ${chapterNames[chapterIndex]}`}>
           <div className="progress-track" aria-hidden="true">
             {chapterNames.map((name, index) => (
               <span className={index <= chapterIndex ? "progress-segment is-active" : "progress-segment"} key={name} />
             ))}
+            <span className="progress-marker" style={{ left: `${((chapterIndex + 0.5) / chapterNames.length) * 100}%` }} />
           </div>
-          <span className="progress-label">{chapterNames[chapterIndex]} <b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span>
+          {/* <span className="progress-label"><b>{String(chapterIndex + 1).padStart(2, "0")} / 07</b></span> */}
         </div>
-        <p className="footer-note">PETER SIDOROV <span>·</span> INTERACTIVE CV</p>
+        {/* <p className="footer-note">PETER SIDOROV</p> */}
       </footer>
     </main>
   );
