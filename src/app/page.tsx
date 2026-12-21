@@ -334,7 +334,7 @@ export default function Home() {
                           viewBox="0 0 64 72"
                           fill="none"
                         >
-                          <path d="M20 67V35H7L32 5L57 35H44V67H20Z" />
+                          <path d="M23 67V35H7L32 5L57 35H41V67H23Z" />
                         </svg>
                       ))}
                     </span>
