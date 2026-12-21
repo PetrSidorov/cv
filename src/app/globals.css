@@ -123,12 +123,12 @@ a { color: inherit; text-decoration: none; }
 .cube-click-cue {
   position: absolute;
   z-index: 4;
-  right: -28px;
-  bottom: 10px;
+  right: -22px;
+  bottom: 4px;
   display: grid;
-  justify-items: end;
+  justify-items: center;
   gap: 0;
-  width: 96px;
+  width: 78px;
   color: var(--soft);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -137,15 +137,15 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
   text-shadow: 0 1px 8px var(--canvas);
 }
-.cube-click-cue svg { display: block; width: 64px; height: 54px; margin-right: 8px; overflow: visible; }
+.cube-click-cue svg { display: block; width: 48px; height: 58px; overflow: visible; }
 .cube-click-arrow-depth, .cube-click-arrow {
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.2;
+  stroke-width: 3.1;
 }
 .cube-click-arrow-depth { transform: translate(2px, 2px); stroke: var(--muted); opacity: .75; }
 .cube-click-arrow { stroke: var(--ink); }
-.cube-click-cue > span { padding: 3px 0 4px 5px; border-bottom: 1px solid var(--line-mid); }
+.cube-click-cue > span { padding: 3px 1px 4px; border-bottom: 1px solid var(--line-mid); }
 .cube-logo-stage { --cube-scale: 2.12; position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center; transform-style: preserve-3d; }
 .rubiks-cube-canvas-shell { width: min(100%, 350px); height: min(100%, 350px); transform: scale(var(--cube-scale)); }
 .rubiks-cube-canvas-shell canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -288,9 +288,9 @@ a { color: inherit; text-decoration: none; }
   .hero-overline { display: none; }
   .hero-title { display: flex; width: 100%; height: 100%; font-size: 0; line-height: 0; }
   .cube-logo-frame { width: 100%; height: 100%; }
-  .cube-click-cue { top: -28px; right: -30px; bottom: auto; width: 86px; font-size: 10px; }
-  .cube-click-cue svg { width: 54px; height: 42px; margin-right: 7px; }
-  .cube-click-arrow-depth, .cube-click-arrow { stroke-width: 2.5; }
+  .cube-click-cue { top: -7px; right: -24px; bottom: auto; width: 60px; font-size: 9px; }
+  .cube-click-cue svg { width: 35px; height: 42px; }
+  .cube-click-arrow-depth, .cube-click-arrow { stroke-width: 2.8; }
   .cube-logo-stage { --cube-scale: 1.6; }
   .rubiks-cube-canvas-shell { width: 100px; height: 100px; pointer-events: none; }
   .rubiks-cube-fallback { --cube-size: clamp(18px, 2.7vw, 22px); --cube-depth: clamp(9px, 1.35vw, 11px); }
