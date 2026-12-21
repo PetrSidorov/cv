@@ -314,7 +314,7 @@ a { color: inherit; text-decoration: none; }
   .chapter-progress { grid-column: 2; }
   .back-button { gap: 5px; font-size: 14px; }
   .progress-track { gap: 3px; }
-  .progress-segment { width: clamp(13px, 4vw, 20px); }
+  .progress-segment { flex-basis: clamp(13px, 4vw, 20px); width: clamp(13px, 4vw, 20px); }
   .progress-label { gap: 7px; font-size: 8px; }
 }
 @media (max-width: 370px) {
