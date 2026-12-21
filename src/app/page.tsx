@@ -324,7 +324,8 @@ export default function Home() {
               </button>
               {chapterIndex === 0 && (
                 <span className="cube-click-cue" aria-hidden="true">
-                  <span>Click me</span>
+                  <span className="cue-click">Click</span>
+                  <span className="cue-tap">Tap</span>
                   <span className="cube-click-arrow3d" aria-hidden="true">
                     {Array.from({ length: 7 }, (_, layer) => (
                       <svg
