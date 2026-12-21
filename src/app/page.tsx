@@ -28,7 +28,7 @@ const experience = [
     ],
     stack: ["Next.js", "TypeScript", "React", "tRPC", "PostgreSQL"],
     href: DEMO_URL,
-    linkLabel: "Explore the live product",
+    linkLabel: "website",
   },
   {
     company: "Lincoln Labs",
@@ -43,6 +43,8 @@ const experience = [
       "Started working directly with clients after four months to clarify needs and prioritize features; mentored three developers through reviews and planning.",
     ],
     stack: ["React", "TypeScript", "Core Web Vitals", "Client collaboration"],
+    href: "https://lincolnlabs.co/",
+    linkLabel: "website",
   },
   {
     company: "Navsy GPS Navigation Systems",
