@@ -150,7 +150,7 @@ a { color: inherit; text-decoration: none; }
   z-index: 2;
   top: 39%;
   left: 59%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(45deg);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 10px;
