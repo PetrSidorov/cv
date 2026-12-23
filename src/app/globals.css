@@ -260,7 +260,7 @@ a { color: inherit; text-decoration: none; }
   .site-header { min-height: 48px; padding-inline: clamp(18px, 4.6vw, 34px); }
   .header-note { font-size: 8px; }
   .header-cv { padding: 9px 11px; font-size: 13px; }
-  .screen-layout { position: relative; display: block; min-height: 0; padding: clamp(14px, 3vh, 24px) clamp(18px, 4.6vw, 34px) 12px; }
+  .screen-layout { position: relative; display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: clamp(14px, 3vh, 24px) clamp(18px, 4.6vw, 34px) 12px; }
   .hero-anchor {
     display: flex; 
     justify-content: space-between;
@@ -284,7 +284,7 @@ a { color: inherit; text-decoration: none; }
   
   .next-cue { margin-top: 0; gap: 10px; font-size: 14px; }
   .next-cue-copy strong, .next-cue-copy > span { font-size: 14px; }
-  .chapter-content { height: 100%; max-height: none; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; scrollbar-width: none; }
+  .chapter-content { flex: 1; min-height: 0; height: auto; max-height: none; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; scrollbar-width: none; }
   .chapter-content::-webkit-scrollbar { display: none; }
   .chapter-meta { padding-bottom: 9px; font-size: 8px; }
   .chapter-panel { padding-top: clamp(18px, 3vh, 26px); }
